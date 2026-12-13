@@ -1,0 +1,7 @@
+# HTTPS 私鑰（用交接文件第 3 節的指令重新產生）
+.certs/
+# 交接包壓縮檔超過 GitHub 單檔 100 MB 上限
+交接包/
+.DS_Store
+.claude/settings.local.json
+__pycache__/

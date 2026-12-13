@@ -1,0 +1,6 @@
+Dataset: Table 1 (raw data + key, xlsx), Data Sheet 1 (pdf)
+Citation: Lugosi CA, Dobos P, Pongracz P (2026). Hard-working or hardly working dogs stay young longer? Lifetime sports engagement, joint activity with the owner and breed type are associated with the severity of canine cognitive decline. Frontiers in Veterinary Science 13:1833531.
+URL: https://doi.org/10.3389/fvets.2026.1833531
+Files: https://doi.org/10.3389/fvets.2026.1833531.s002 (figshare 32111038), figshare 32111065
+License: CC BY 4.0
+Downloaded: 2026-12-09

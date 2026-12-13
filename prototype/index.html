@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>腦力存摺 原型</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">🐾 腦力存摺</div>
+    <div class="points" id="pointsBadge">0 點</div>
+  </header>
+
+  <!-- ① 挑戰 -->
+  <section class="view active" id="view-challenge">
+    <div class="card hero">
+      <div class="tag">本週挑戰</div>
+      <h1 id="chTitle">藏零食挑戰 🥤</h1>
+      <p id="chHow"></p>
+      <p class="hint" id="chAbility"></p>
+      <div class="chips" id="chPicker"></div>
+    </div>
+
+    <div class="card">
+      <h2>1. 上傳挑戰影片</h2>
+      <div class="row">
+        <label class="btn primary">
+          選擇或拍攝影片
+          <input type="file" id="videoInput" accept="video/*" capture="environment" hidden>
+        </label>
+        <button class="btn" id="demoBtn">使用示範影片</button>
+      </div>
+      <div class="row">
+        <input id="urlInput" class="urlin" type="url" placeholder="或貼上影片網址（需允許跨來源讀取）">
+        <button class="btn" id="urlBtn">載入</button>
+      </div>
+      <p class="hint" id="modelStatus">AI 模型尚未載入（選擇影片時自動載入）</p>
+    </div>
+
+    <div class="card" id="setupCard" hidden>
+      <h2>2. 標記位置與時間</h2>
+      <p class="hint" id="markHint">點一下畫面上藏零食的杯子位置。</p>
+      <div class="stage">
+        <canvas id="stageCanvas"></canvas>
+      </div>
+      <video id="video" playsinline muted hidden></video>
+      <label class="field"><span id="eventName">放開時間</span>：<span id="releaseLabel">0.0</span> 秒
+        <input type="range" id="releaseRange" min="0" max="10" step="0.1" value="0">
+      </label>
+      <button class="btn primary block" id="analyzeBtn">開始 AI 分析</button>
+      <div class="progress" id="progressWrap" hidden><div id="progressBar"></div></div>
+    </div>
+
+    <div class="card" id="resultCard" hidden>
+      <h2>3. 挑戰結果</h2>
+      <div class="celebrate">🎉 挑戰成功！+20 點</div>
+      <div class="metrics" id="metrics"></div>
+      <details class="backstage">
+        <summary>後台：AI 偵測到的行為指標（飼主不會在分享影片中看到）</summary>
+        <div id="backstageText"></div>
+      </details>
+      <div class="row">
+        <button class="btn primary" id="clipBtn">✨ 產生可愛短影音</button>
+        <button class="btn" id="addToBankBtn">存入腦力存摺</button>
+      </div>
+      <div id="clipOut"></div>
+    </div>
+  </section>
+
+  <!-- ② 腦力存摺 -->
+  <section class="view" id="view-bank">
+    <div class="card">
+      <div class="pet">
+        <div class="avatar">🐕</div>
+        <div>
+          <div class="petname" id="petName">小麥</div>
+          <div class="hint">12 歲・米克斯・示範資料（40 週）</div>
+        </div>
+      </div>
+      <div id="alertBox"></div>
+    </div>
+    <div class="card">
+      <h2>找到零食的時間</h2>
+      <p class="hint">每週挑戰的結果。灰色帶是牠自己的基準範圍（前 8 週）。</p>
+      <div class="chart" id="chartLatency"></div>
+    </div>
+    <div class="card">
+      <h2>夜間踱步次數（每晚平均）</h2>
+      <p class="hint">攝影機在 22:00–06:00 偵測到的來回踱步、繞圈次數（示範資料）。</p>
+      <div class="chart" id="chartPacing"></div>
+    </div>
+    <div class="card">
+      <h2>睡眠呼吸次數（每分鐘）</h2>
+      <p class="hint">深睡時計算。持續高於 30 次屬於異常，應聯絡獸醫（VCA 動物醫院居家監測建議）。</p>
+      <div class="chart" id="chartResp"></div>
+    </div>
+    <div class="card">
+      <h2>測量睡眠呼吸</h2>
+      <p class="hint">在毛孩深睡時拍 30–60 秒（手機固定不動），框出胸口或肚子起伏的位置，AI 從畫面起伏算出每分鐘呼吸次數。</p>
+      <div class="row">
+        <label class="btn">選擇睡覺影片<input type="file" id="sleepInput" accept="video/*" hidden></label>
+        <input id="sleepUrl" class="urlin" type="url" placeholder="或貼上影片網址">
+        <button class="btn" id="sleepUrlBtn">載入</button>
+      </div>
+      <div class="stage" id="sleepStageWrap" hidden><canvas id="sleepCanvas"></canvas></div>
+      <video id="sleepVideo" playsinline muted hidden></video>
+      <p class="hint" id="sleepHint" hidden>在畫面上拖曳，框出胸口或肚子。</p>
+      <button class="btn primary block" id="sleepBtn" hidden>開始測量</button>
+      <div class="progress" id="sleepProg" hidden><div></div></div>
+      <div id="sleepOut"></div>
+    </div>
+    <div class="card">
+      <h2>集點任務</h2>
+      <div class="row">
+        <label class="btn">💩 拍便便 +5<input type="file" accept="image/*" capture="environment" hidden data-points="5" data-log="便便照片"></label>
+        <label class="btn">🥣 拍飯碗 +5<input type="file" accept="image/*" capture="environment" hidden data-points="5" data-log="飯碗照片"></label>
+      </div>
+      <p class="hint" id="donateText"></p>
+      <p class="hint">照片判讀（排便狀態、食量）為第二階段功能，原型只記錄與集點。</p>
+    </div>
+  </section>
+
+  <!-- ③ 腦力問卷 -->
+  <section class="view" id="view-quiz">
+    <div class="card">
+      <h2>腦力小聊聊</h2>
+      <p class="hint">當腦力存摺出現持續偏離時才會邀請你填寫。約 2 分鐘。</p>
+      <div class="chat" id="chat"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+  </section>
+
+  <!-- ④ 獸醫報告 -->
+  <section class="view" id="view-report">
+    <div class="card report" id="report"></div>
+    <button class="btn primary block noprint" onclick="window.print()">列印／存成 PDF</button>
+  </section>
+
+  <nav class="tabbar noprint">
+    <button class="tab active" data-view="challenge">🎬<span>挑戰</span></button>
+    <button class="tab" data-view="bank">📈<span>腦力存摺</span></button>
+    <button class="tab" data-view="quiz">💬<span>小聊聊</span></button>
+    <button class="tab" data-view="report">🩺<span>獸醫報告</span></button>
+  </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

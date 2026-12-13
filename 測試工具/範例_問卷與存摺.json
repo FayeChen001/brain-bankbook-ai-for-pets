@@ -1,0 +1,9 @@
+[{"nav":"http://localhost:8766/","js":"localStorage.clear(); await new Promise(r=>{const q=indexedDB.deleteDatabase('bb_real'); q.onsuccess=q.onerror=q.onblocked=r;}); return 'cleared'"},
+{"nav":"http://localhost:8766/","wait":700},
+{"js":"document.querySelector('#pn').value='阿福'; document.querySelector('#pa').value='13'; return 1"},
+{"click":"onbDone","wait":300},
+{"click":"tab:bank","wait":400,"tag":"emptybank","js":"return document.querySelector('.saybox').innerText.replace(/\\n/g,' | ')"},
+{"js":"const s=JSON.parse(localStorage.bb_app); s.quiz={ans:Array(13).fill(4),at:Date.now()}; localStorage.bb_app=JSON.stringify(s); return Object.keys(s).join(',')"},
+{"nav":"http://localhost:8766/","wait":800},
+{"click":"tab:bank","wait":500,"shot":"r61-bank","tag":"bank","js":"return document.querySelector('.saybox').innerText.replace(/\\n/g,' | ')+' ## face='+(document.querySelector('.saybox svg')?'svg':'none')"},
+{"click":"tab:report","wait":500,"tag":"report","js":"return document.querySelector('#view').innerText.slice(0,260).replace(/\\n/g,' | ')"}]

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>腦力存摺提案分析</title>
+<meta name="claude:search" content="一份 AI 寵物照護競賽的提案分析報告，主題是熟齡犬貓的認知退化早期追蹤。內容包含痛點、數據佐證、網路社群討論整理、產品架構、AI 模型、可行性分析與 SWOT。版面像一份研究簡報，有年齡盛行率長條圖、架構流程與四象限 SWOT。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work：給隊友與評審看的提案分析，冷靜、密集、可查證
+   IDEA 腦力存摺：像一本存摺，每一筆紀錄都有日期與來源，結論先行
+   PICTURE 首屏是「年齡 × 盛行率」長條，旁邊是「有症狀 vs 被診斷」對比
+   COLOUR 白底、深棕墨色、杏橘主色（產品色）、深青作輔助、琥珀標警示
+   TYPE Noto Sans TC 900 標題 + Noto Sans TC 400 內文
+   LAYOUT 桌機：標題與結論在左上、圖在右；手機：標題、圖、結論依序堆疊 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120f);--ink:light-dark(#2b211d,#f3ebe5);--mute:light-dark(#76665c,#b3a397);--line:light-dark(#ecdfd5,#3a2e27);--panel:light-dark(#fff6f0,#221a15);--acc:light-dark(#ef6a35,#ff8a5b);--acc2:light-dark(#0d7680,#4fc1c6);--warn:light-dark(#c98a0b,#f2b84b);--soft:light-dark(#ffe3d4,#4a2a1c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--soft)}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.12;letter-spacing:-.02em;font-weight:900;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:900;margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:8px 0;max-width:70ch}
+.lead{font-size:17px}
+.mute{color:var(--mute);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.figbox{background:var(--bg);border-radius:16px;padding:18px}
+.bars{display:grid;gap:9px;margin-top:10px}
+.bar{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:14px}
+.track{height:22px;background:var(--panel);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--acc);border-radius:6px}
+.val{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.big{font-size:clamp(34px,5vw,52px);font-weight:900;line-height:1;white-space:nowrap}
+.big.a{color:var(--acc)}
+.big.b{color:var(--acc2)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px}
+.nav a:hover,.nav a:focus-visible{background:var(--panel);outline:none}
+section+section{border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panel{background:var(--panel);border-radius:14px;padding:16px}
+.panel h3{margin-top:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mute);font-size:13px}
+.num{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.tagx{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.hi{background:color-mix(in srgb,var(--acc2) 18%,transparent);color:var(--acc2)}
+.md{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.lo{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.theme{display:grid;grid-template-columns:9em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.freq{display:flex;gap:3px;margin-top:6px}
+.freq i{width:14px;height:8px;border-radius:2px;background:var(--line)}
+.freq i.on{background:var(--acc)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.2fr) 28px minmax(0,1fr);gap:10px;align-items:stretch}
+.flow .col{display:grid;gap:8px;align-content:start}
+.flow .hd{font-weight:900;font-size:15px;margin-bottom:2px}
+.node{background:var(--panel);border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.45}
+.node b{display:block}
+.node.ai{border-left:4px solid var(--acc2)}
+.node.out{border-left:4px solid var(--acc)}
+.arrow{display:grid;place-items:center;color:var(--mute);font-size:22px}
+.swot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.swot .q{border-radius:14px;padding:16px}
+.swot .q h3{margin:0 0 6px}
+.qs{background:color-mix(in srgb,var(--acc2) 12%,var(--bg))}
+.qw{background:color-mix(in srgb,var(--warn) 14%,var(--bg))}
+.qo{background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
+.qt{background:var(--panel)}
+ul{margin:6px 0;padding-left:1.2em}
+li{margin:4px 0}
+.meter{display:grid;grid-template-columns:8em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:4px}
+.dots i{width:22px;height:10px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--acc2)}
+a{color:var(--acc2)}
+.src li{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);height:24px}}
+@media(max-width:600px){.swot{grid-template-columns:minmax(0,1fr)}.theme{grid-template-columns:minmax(0,1fr);gap:4px}.bar{grid-template-columns:6.2em minmax(0,1fr) 3em}.meter{grid-template-columns:minmax(0,1fr) auto;}.meter .dots{grid-column:1/-1;order:3}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap hero">
+    <div>
+      <p class="mute">2026 法國皇家 AI for Pets 創新徵件計畫｜主題：預防保健｜提案分析（初稿）</p>
+      <h1>老狗老貓的失智很常見，卻很少被診斷出來</h1>
+      <p class="lead">8 歲以上的狗約 14% 有認知退化症狀，但被獸醫正式診斷的只有約 1.9%。飼主多半以為「只是老了」，等到半夜哀嚎、原地轉圈才就醫，已經錯過早期介入的時機。</p>
+      <p class="lead"><b>腦力存摺</b>的解法：讓飼主為了拍可愛短影音、分享 IG、集點而主動使用；AI 在後台把這些影片與紀錄，變成每隻毛孩和「牠自己」相比的腦力趨勢，出現持續偏離時提醒就醫，並產出獸醫看得懂的報告。</p>
+    </div>
+    <div class="figbox">
+      <b>狗的認知退化盛行率，隨年齡急升</b>
+      <div class="bars" id="ageBars"></div>
+      <p class="mute">推定為進階認知功能障礙的比例。Dog Aging Project，Scientific Reports 2022。</p>
+      <div class="duo">
+        <div class="panel"><div class="big a">約 14%</div><div class="mute">8 歲以上的狗疑似有認知退化</div></div>
+        <div class="panel"><div class="big b">約 1.9%</div><div class="mute">經獸醫正式診斷（Salvin 2010，澳洲 497 隻）</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav"><div class="wrap">
+  <a href="#pain">痛點</a><a href="#data">數據</a><a href="#talk">大家在討論什麼</a><a href="#arch">架構</a><a href="#model">模型</a><a href="#feas">可行性</a><a href="#swot">SWOT</a><a href="#next">下一步</a>
+</div></nav>
+
+<section class="band" id="pain"><div class="wrap">
+  <h2>痛點：問題不在沒有藥，而在沒人記錄</h2>
+  <p>認知退化沒有生前確診的檢查，獸醫只能靠飼主描述的行為史，加上排除其他疾病來判斷。但飼主手上沒有長期、有時間的紀錄，只能說「好像怪怪的」。</p>
+  <div class="grid3" style="margin-top:14px">
+    <div class="panel"><h3>飼主：發現太晚</h3><ul><li>症狀和正常老化重疊，被當成「只是老了」</li><li>46% 飼主刻意避免去想寵物變老，44% 等出問題才考慮（法國皇家，19,012 位飼主）</li><li>貓的症狀常被誤判為甲狀腺、腎臟問題或高血壓</li></ul></div>
+    <div class="panel"><h3>飼主：照顧崩潰</h3><ul><li>夜間哀嚎、繞圈，飼主長期睡眠被剝奪</li><li>想用助眠藥又有罪惡感；怕吵到鄰居</li><li>16% 照顧者達到臨床顯著的照顧負擔（Vet Record 2023，僅讀到摘要）</li></ul></div>
+    <div class="panel"><h3>獸醫：資訊不足</h3><ul><li>門診時間短，飼主描述靠記憶、說不清病程</li><li>需要排除關節炎、聽力退化、甲狀腺等相似疾病</li><li>網友只能自己熬夜錄影給獸醫看</li></ul></div>
+  </div>
+  <h3>飼主旅程中的斷點</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>階段</th><th>飼主在想什麼</th><th>斷點</th></tr></thead>
+    <tbody id="journey"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="data"><div class="wrap">
+  <h2>數據：需求有研究支持，台灣本地數字仍缺</h2>
+  <p>可信度：<span class="tagx hi">高</span> 期刊論文或主辦方數據　<span class="tagx md">中</span> 舊研究、轉引或樣本小　<span class="tagx lo">待查證</span> 二手引用，送件前需回查。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>數字</th><th>意義</th><th>來源</th><th>可信度</th></tr></thead>
+    <tbody id="dataRows"></tbody>
+  </table></div>
+  <p class="mute">台灣目前沒有失智犬貓的飼主負擔、睡眠損失或安樂比例的調查；農業部的家犬貓調查也沒有公布年齡分布。</p>
+</div></section>
+
+<section class="band" id="talk"><div class="wrap">
+  <h2>大家都在討論什麼：最多的是「晚上不能睡」</h2>
+  <p>整理自 PTT dog／cat 板約 10 篇全文、Dcard 搜尋摘要、英國 Mumsnet 與 Whole Dog Journal 留言區。頻率為質性判斷，不是統計；Dcard、FB 社團、Threads 的證據較薄，建議人工補查。</p>
+  <div id="themes"></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel"><h3>沒人在解的缺口</h3><ul>
+      <li>沒有工具能在夜間自動記錄發作（幾點、多久、繞圈還是叫）並整理給獸醫</li>
+      <li>沒有中文的失智追蹤或嚴重度變化工具，飼主拿紙本量表、翻社團舊文</li>
+      <li>沒有判斷安樂時機的客觀生活品質趨勢，造成爭吵與事後愧疚</li>
+      <li>藥物與保健品效果沒有個人化追蹤，只能說「好像有效」</li>
+    </ul></div>
+    <div class="panel"><h3>飼主提到在用的東西</h3><ul>
+      <li>小夜燈、睡在飼主旁邊、播音樂、益智玩具與嗅聞墊</li>
+      <li>嬰兒遊戲墊、圍欄、止滑墊、防撞、尿布、輪椅</li>
+      <li>保健品（魚油、MCT、SAMe 等，效果眾說紛紜）、針灸、中藥</li>
+      <li>紙本量表（台大神經科提供）；國外有寵物攝影機與項圈追蹤睡眠</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="arch"><div class="wrap">
+  <h2>架構：前台好玩，後台偵測</h2>
+  <p>飼主看到的是短影音、挑戰與集點；AI 在後台把每一筆主動提供的資料，轉成和「牠自己」相比的行為指標。分享出去的影片不含任何健康資訊。</p>
+  <div class="flow" style="margin-top:14px">
+    <div class="col"><div class="hd">前台：飼主主動提供</div>
+      <div class="node"><b>每週挑戰短影音</b>藏零食、叫名字回頭，AI 自動剪輯、加濾鏡、分享 IG</div>
+      <div class="node"><b>攝影機遠端投餵</b>逗牠過來吃，同一情境可重複</div>
+      <div class="node"><b>夜間與睡眠影片</b>攝影機被動錄下</div>
+      <div class="node"><b>拍照集點</b>便便、飯碗；點數可換捐飼料給收容所</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col"><div class="hd">後台：AI 模型</div>
+      <div class="node ai"><b>A 影片行為分析</b>偵測毛孩位置 → 找到零食時間、起步反應、路線、停頓、走路姿勢</div>
+      <div class="node ai"><b>B 個體基準線與持續偏離偵測</b>和牠自己的前 8 週比，連續數週偏離才警示</div>
+      <div class="node ai"><b>C 夜間行為與睡眠呼吸</b>踱步次數、深睡呼吸次數（持續 &gt; 30 次／分為異常）</div>
+      <div class="node ai"><b>D 對話式腦力問卷</b>偏離時才觸發，依 DISHAA 構面計分</div>
+      <div class="node ai"><b>E 報告與照護建議</b>LLM 只從審核過的文獻產生建議</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col"><div class="hd">產出</div>
+      <div class="node out"><b>可愛短影音</b>給 IG，不含健康資訊</div>
+      <div class="node out"><b>腦力存摺趨勢</b>綠、黃、紅三級</div>
+      <div class="node out"><b>獸醫參考報告</b>有時間的證據、建議排除的疾病</div>
+      <div class="node out"><b>居家照護計畫</b>環境、作息、營養、照顧者喘息資源</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+  <h2>模型：四個已在原型中跑通，兩個是第二階段</h2>
+  <p>原型為手機網頁，位置在專案資料夾的 <code>prototype/</code>。下表「原型測試」使用示範資料，不代表真實準確度。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>模型</th><th>輸入 → 方法 → 輸出</th><th>原型測試</th><th>狀態</th></tr></thead>
+    <tbody id="modelRows"></tbody>
+  </table></div>
+  <h3>真實影片實測：吃東西、走動可行，睡覺要換方法</h3>
+  <p>用維基共享資源上 8 支公開授權的狗貓影片測試偵測層。<b>涵蓋率</b>是有偵測到毛孩的影格比例，是所有行為指標的基礎。調整後：偵測門檻由 0.5 降到 0.3，並接受模型誤認的其他動物類別（如把貓認成熊）。</p>
+  <div class="bars" id="testBars" style="max-width:720px"></div>
+  <p class="mute">每格約 20–40 毫秒，在瀏覽器端執行。這些影片不是藏零食挑戰，只驗證偵測層。結論：挑戰與投餵情境可用現成模型；睡眠呼吸改為讓飼主框出胸口、計算畫面起伏；正式版用寵物影像資料集微調或改用動物姿勢模型。</p>
+  <h3>設計原則</h3>
+  <ul>
+    <li><b>只跟牠自己比</b>：每隻狗的個性和體能差很多，用中位數與穩健標準差建立個體基準，不用族群平均。</li>
+    <li><b>持續偏離才警示</b>：z 分數經 EWMA 平滑，連續 3 週超過門檻才提醒，避免單次拍壞造成誤報。</li>
+    <li><b>標準化情境</b>：挑戰與投餵每次條件相同，是主要判斷依據；隨手拍和集點紀錄是補充訊號。</li>
+    <li><b>可解釋、不診斷</b>：分級用規則與研究門檻；LLM 只負責降低填答負擔與翻譯報告，不做醫療判斷。</li>
+  </ul>
+</div></section>
+
+<section class="band" id="feas"><div class="wrap">
+  <h2>可行性：技術與資料都做得到，最大風險是準確度驗證</h2>
+  <div class="grid2">
+    <div id="meters"></div>
+    <div>
+      <h3>有前例證明飼主願意配合</h3>
+      <p>Dognition 已累積 25,463 筆飼主在家陪狗做認知遊戲的評估（公司資料，未經同儕審查）；Dog Aging Project 2025 年也請 6,753 位一般飼主在家執行短期空間記憶測驗。不過 2015 年的驗證研究指出，飼主在家執行時最難的推理測驗結果較不穩定，所以挑戰要設計得簡單、好判讀。</p>
+      <h3>時程</h3>
+      <p>初賽 2027/1/6 17:00 截止，交 PDF 簡報與 3 分鐘 Demo 影片；決賽 2/17 現場 Demo。原型的主要流程已可操作，接下來 4 週集中在真實影片測試、挑戰題目設計、簡報與影片。</p>
+      <h3>商業模式</h3>
+      <p>拍片、剪輯、挑戰免費；獸醫報告、進階健康追蹤與多寵物用訂閱制。動物醫院推薦飼主使用、報告回流醫院；與主辦方可連結熟齡營養建議、點數捐飼料與獸醫通路。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="swot"><div class="wrap">
+  <h2>SWOT：差異化在「讓飼主想主動拍」</h2>
+  <div class="swot" style="margin-top:12px">
+    <div class="q qs"><h3>優勢 Strengths</h3><ul>
+      <li>前台好玩、後台偵測，解決「沒人想主動做健康檢查」</li>
+      <li>和自己基準比的長期追蹤，現有量表工具都是一次性</li>
+      <li>同時服務飼主與獸醫，報告有時間證據</li>
+      <li>不需大量訓練資料即可上線；原型已跑通主要流程</li>
+      <li>直接呼應主辦方 46% 與「延長健康壽命」的研究方向</li>
+    </ul></div>
+    <div class="q qw"><h3>劣勢 Weaknesses</h3><ul>
+      <li>通用偵測模型在近拍、蜷睡、低畫質時涵蓋率低（實測最低 35%），常把狗認成貓；行為指標準確度尚未用真實挑戰影片驗證</li>
+      <li>貓不太配合挑戰，貓的資料來源較弱</li>
+      <li>基準線需要累積數週才有意義，新用戶初期價值偏娛樂</li>
+      <li>經典的 CADES／CCDR 量表沒有開放授權（已改用 CC BY 4.0 的 2025 新版量表）</li>
+      <li>睡眠呼吸需要手機固定、側面拍攝，手持影片無法判讀</li>
+      <li>團隊缺獸醫背書（需補訪談與顧問）</li>
+    </ul></div>
+    <div class="q qo"><h3>機會 Opportunities</h3><ul>
+      <li>台灣犬貓約 320 萬隻，家貓增加 32.8%，熟齡化持續</li>
+      <li>中文失智追蹤工具空白，社群討論集中在夜間照護痛點</li>
+      <li>法國皇家與 Mars 正在發展 AI 健康篩檢，有合作空間</li>
+      <li>寵物攝影機普及（台灣有 Furbo），可串接成被動資料來源</li>
+      <li>延伸到安樂時機的生活品質趨勢、保健品效果追蹤</li>
+    </ul></div>
+    <div class="q qt"><h3>威脅 Threats</h3><ul>
+      <li>寵物攝影機廠商自行加入類似分析功能</li>
+      <li>醫療責任與誤報風險：被誤解為診斷工具</li>
+      <li>健康資料隱私疑慮，影響飼主開啟分析的意願</li>
+      <li>飼主只拍好的一面，資料偏誤</li>
+      <li>短影音工具競爭多，娛樂吸引力需持續更新挑戰</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+  <h2>下一步：先驗證，再擴充</h2>
+  <div class="grid2">
+    <div><h3>送件前（12/9–1/6）</h3><ul>
+      <li>自己拍 3–5 支真實的藏零食挑戰影片，驗證找零食時間等行為指標（偵測層已用 8 支公開影片測過）</li>
+      <li>設計 3–4 個挑戰，每個對應一種會隨老化下降的能力（推理、記憶）</li>
+      <li>取得 Smith & Mills 2025 量表全文，改寫成對話式問卷並標註出處</li>
+      <li>訪談 1–2 位獸醫，確認報告欄位與「建議排除」清單</li>
+      <li>已查證 1.9%（Salvin 2010）；台經院 26% 原始報告未公開，簡報註明為媒體引述</li>
+      <li>套官方模板做簡報，錄 3 分鐘 Demo 影片</li>
+    </ul></div>
+    <div><h3>決賽前（1/7–2/17）</h3><ul>
+      <li>找動物醫院小規模試用，收集真實回饋</li>
+      <li>補做攝影機投餵與夜間偵測的實機示範</li>
+      <li>加入 LLM 產生的飼主月報與照護建議</li>
+      <li>準備評審可能問的問題：準確度、誤報、隱私、商業模式</li>
+    </ul></div>
+  </div>
+  <h3>參考來源</h3>
+  <ul class="src" id="srcList"></ul>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const age=[['8–11 歲',8.1],['11–13 歲',18.8],['13–15 歲',45.3],['15–17 歲',67.3],['17 歲以上',80]];
+document.getElementById('ageBars').innerHTML=age.map(([k,v])=>`<div class="bar"><span>${k}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><span class="val">${v}%</span></div>`).join('');
+
+const journey=[['7 歲','牠還很好','沒有追蹤習慣；不想面對變老'],['行為小變化','只是老了吧','症狀與正常老化重疊，或被誤判為其他疾病'],['明顯症狀','半夜叫、轉圈、卡牆角','飼主睡眠被剝奪、怕吵到鄰居、情緒崩潰'],['看診','好像怪怪的','說不清病程；找不到懂失智的獸醫；已到中重度'],['照護期','要不要吃藥？要不要安樂？','藥物罪惡感、保健品偏方、安樂抉擇的爭吵與愧疚']];
+document.getElementById('journey').innerHTML=journey.map(r=>`<tr><td data-l="階段"><b>${r[0]}</b></td><td data-l="飼主在想什麼">${r[1]}</td><td data-l="斷點">${r[2]}</td></tr>`).join('');
+
+const data=[
+ ['約 14% vs 1.9%','8 歲以上的狗疑似有認知退化（問卷判定）vs 經獸醫正式診斷','Salvin 等 2010，The Veterinary Journal，澳洲 497 隻 8–19 歲家犬','hi'],
+ ['6 類症狀全改善','87 隻認知障礙家犬吃 90 天富含 MCT 的配方飼料（雙盲隨機對照）','Pan 等 2018，Frontiers in Nutrition','hi'],
+ ['誤差約 1 次／分','手機側面錄影估算 27 隻睡眠中狗的呼吸次數，對照人工計數','Angelucci 等 2025，Scientific Reports','hi'],
+ ['8% → 80%','狗的盛行率：8–11 歲到 17 歲以上','Scientific Reports 2022（Dog Aging Project）','hi'],
+ ['+52%／歲','其他條件相同時，狗每老一歲失智風險','Dog Aging Project（國家地理報導）','hi'],
+ ['約 50% vs 2.9%','15 歲以上的貓有徵兆 vs 德國研究中被診斷','Landsberg 2003；PMC 綜述','md'],
+ ['46%／44%','飼主避免想寵物變老／等出問題才考慮','法國皇家 2026 獸醫研討會，19,012 位飼主','hi'],
+ ['16%','失智犬照顧者達臨床顯著照顧負擔（Zarit 量表）','Taylor 等，Vet Record 2024，澳洲線上問卷（樣本數未查到）','md'],
+ ['15–30 次／分','狗睡眠時正常呼吸次數；持續 > 30 為異常','VCA 動物醫院居家監測建議','hi'],
+ ['約 320 萬隻','家犬 146 萬 + 家貓 174 萬（家貓 +32.8%）','農業部 114 年調查','hi'],
+ ['逾 26%','台灣犬貓已達 7 歲以上（原始報告未公開）','台灣經濟研究院推估，遠見、商周引述','md'],
+ ['≥ 10,200 元／年','7 歲以上狗的基本健康支出；慢性病 ≥ 17,200 元','獸醫師估算（NOWnews）','md'],
+];
+const lv={hi:'高',md:'中',lo:'待查證'};
+document.getElementById('dataRows').innerHTML=data.map(r=>`<tr><td data-l="數字" class="num">${esc(r[0])}</td><td data-l="意義">${esc(r[1])}</td><td data-l="來源">${esc(r[2])}</td><td data-l="可信度"><span class="tagx ${r[3]}">${lv[r[3]]}</span></td></tr>`).join('');
+
+const themes=[
+ ['夜間哀嚎、繞圈，飼主睡不了',5,'幾乎每串都有。18 歲犬晚上只睡約 1 小時；16 歲犬每 5 分鐘大叫一次，飼主兩週幾乎沒睡；有人睡沙發陪狗 2 年。'],
+ ['助眠藥：想用又有罪惡感',4,'提到 diazepam、抗組織胺、Gabapentin 等，效果不一；獸醫勸飼主先照顧好自己。國外常見 selegiline、trazodone。'],
+ ['安樂死的抉擇與愧疚',4,'「能吃能喝為什麼要安樂」與「拖太久很後悔」兩派爭論；安樂後仍不確定是否做對。'],
+ ['保健品像偏方大全',4,'魚油、MCT、SAMe、牛磺酸等，多是社團心得彙整，沒有個人化的效果追蹤。'],
+ ['以為只是老了，發現太晚',3,'有飼主從發病到狗過世只有半年，神經科門診還沒排到；作者指出狗版很少討論失智。'],
+ ['找不到懂失智的獸醫',3,'多篇求推薦神經或失智專科醫院，分北部、台南、高雄等地區。'],
+ ['居家改造與失能照護',3,'輪椅、止滑墊、防撞、圍欄；繞圈輔助器；狗卡在馬桶角出不來。'],
+ ['怕吵到鄰居',3,'出門遇到鄰居就怕被抱怨；有人建議貼吸音壁貼。'],
+ ['照顧者情緒崩潰',3,'貓飼主連續 3 個月睡眠被打斷，擔心自己會失控，連玄學都試了。'],
+];
+document.getElementById('themes').innerHTML=themes.map(([t,f,d])=>`<div class="theme"><div><b>${t}</b><div class="freq" aria-label="頻率 ${f} / 5">${[1,2,3,4,5].map(i=>`<i class="${i<=f?'on':''}"></i>`).join('')}</div></div><div>${d}</div></div>`).join('');
+
+const models=[
+ ['A 影片行為分析','挑戰影片 → COCO-SSD 物件偵測（瀏覽器端）追蹤毛孩位置 → 找到零食時間、起步反應、路線直接程度、停頓次數','8 支真實狗貓影片：站立、走動、吃東西的偵測涵蓋率 79–99%；蜷著睡覺、近拍最差（35%）。行為指標本身尚未用真實挑戰影片驗證','原型已做'],
+ ['B 個體基準線與持續偏離','每週指標 → 前 8 週中位數 ± 2 個穩健標準差，z 分數經 EWMA 平滑，連續 3 週超標 → 偏離起始日','示範資料第 27 週開始變慢，模型於第 31 週發出警示；呼吸次數無變化，未誤報','原型已做'],
+ ['C 對話式腦力問卷','13 題（DISHAA 構面，自編）→ 0–4 頻率計分 → 綠／黃／紅','流程可完成並寫入獸醫報告。正式版改用 Smith & Mills 2025 飼主篩檢量表（CC BY 4.0，可商用改編）','原型已做'],
+ ['D 睡眠呼吸','飼主框出胸口 → 亮度、垂直位移、像素起伏三種訊號 → 自相關找週期 → 每分鐘呼吸次數與可信度','固定鏡頭合成影片（已知 24 次）測出 24.0 次；兩支手持拍攝的真實影片可信度不足、正確地拒絕判讀。文獻：手機側錄誤差約 1 次／分','原型已做'],
+ ['D2 夜間踱步','夜間影片 → 活動偵測 → 踱步、繞圈次數','原型以示範資料呈現趨勢','第二階段'],
+ ['E 報告與照護建議（LLM）','所有指標 → LLM + 文獻檢索 → 飼主月報、照護計畫','原型以規則產生報告；尚未接 LLM','第二階段'],
+];
+document.getElementById('modelRows').innerHTML=models.map(r=>`<tr><td data-l="模型"><b>${r[0]}</b></td><td data-l="方法">${r[1]}</td><td data-l="原型測試">${r[2]}</td><td data-l="狀態"><span class="tagx ${r[3]==='原型已做'?'hi':'md'}">${r[3]}</span></td></tr>`).join('');
+
+const tests=[['狗吃零食',99],['幼貓睡覺',85],['黑色幼貓',84],['狗街頭散步',79],['暹羅虎斑貓',60],['狗照鏡子',56],['狗選餵食器（低畫質）',55],['狗蜷著睡覺（近拍）',35]];
+document.getElementById('testBars').innerHTML=tests.map(([k,v])=>`<div class="bar" style="grid-template-columns:11em minmax(0,1fr) 3.4em"><span>${k}</span><div class="track"><div class="fill" style="width:${v}%;background:${v>=75?'var(--acc2)':v>=50?'var(--warn)':'var(--acc)'}"></div></div><span class="val">${v}%</span></div>`).join('');
+const meters=[['技術',4,'現成模型在站立、走動、吃東西的情境涵蓋率 79–99%；睡眠情境需換方法'],['資料取得',3,'飼主主動提供；真實準確度需動物醫院合作驗證'],['市場需求',4,'研究與社群都指向夜間照護與發現太晚'],['商業模式',3,'訂閱與醫院推薦合理，付費意願未驗證'],['法規與倫理',3,'定位為紀錄輔助、不做診斷；需隱私同意設計'],['4 週內完成',4,'主要流程已可操作，剩真實影片測試與簡報']];
+document.getElementById('meters').innerHTML=meters.map(([k,v,d])=>`<div class="meter"><b>${k}</b><div><div class="dots" aria-label="${v} / 5">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</div><div class="mute">${d}</div></div><span class="num">${v} / 5</span></div>`).join('');
+
+const src=[
+ ['Salvin 等 2010：犬認知功能障礙診斷不足','https://pubmed.ncbi.nlm.nih.gov/20005753/'],
+ ['Hargrave 等：Dog Aging Project 在家空間記憶測驗','https://pmc.ncbi.nlm.nih.gov/articles/PMC12236699/'],
+ ['Angelucci 等 2025：手機錄影量測犬睡眠呼吸','https://doi.org/10.1038/s41598-025-25305-9'],
+ ['Pan 等 2018：MCT 配方改善犬認知障礙（隨機對照）','https://doi.org/10.3389/fnut.2018.00127'],
+ ['Smith & Mills 2025：飼主版犬認知篩檢量表（CC BY 4.0）','https://doi.org/10.1016/j.applanim.2025.106824'],
+ ['Taylor 等 2024：失智犬照顧者負擔','https://pubmed.ncbi.nlm.nih.gov/37503693/'],
+ ['Scientific Reports 2022：Dog Aging Project 認知功能障礙','https://www.nature.com/articles/s41598-022-15837-9'],
+ ['Frontiers in Veterinary Science 2024：犬認知功能障礙綜述','https://www.frontiersin.org/articles/10.3389/fvets.2024.1374511'],
+ ['PMC：貓認知功能障礙綜述','https://pmc.ncbi.nlm.nih.gov/articles/PMC11220932/'],
+ ['PMC：犬貓認知功能障礙的診斷與管理','https://pmc.ncbi.nlm.nih.gov/articles/PMC12520861/'],
+ ['ScienceDirect 2025：飼主版認知篩檢量表驗證','https://www.sciencedirect.com/science/article/pii/S0168159125003223'],
+ ['Petfood Industry：法國皇家 2026 研討會','https://www.petfoodindustry.com/nutrition/research-notes/news/15823628/royal-canin-symposium-urges-earlier-pet-healthy-aging-conversations'],
+ ['VCA Animal Hospitals：居家呼吸次數監測','https://vcahospitals.com/know-your-pet/home-breathing-rate-'],
+ ['Watowich 等 2020，Animal Cognition','https://pmc.ncbi.nlm.nih.gov/articles/PMC7384235'],
+ ['Dognition：25,463 Dogs（公司資料）','https://dognition.com/data/dog-cognition-by-age'],
+ ['Dog Aging Project 2025：短期空間記憶測驗','https://dogs.arizona.edu/sites/default/files/2026-06/Hargrave-et-al-2025-Functional-assessments-of-short-term-spatial-memory.pdf'],
+ ['Mondino 2023：失智分數與睡眠','https://pmc.ncbi.nlm.nih.gov/articles/PMC10175583'],
+ ['公視：農業部 114 年家犬貓調查','https://news.pts.org.tw/article/804498'],
+ ['遠見：每四隻犬貓就有一隻老了','https://www.gvm.com.tw/article/129061'],
+ ['NOWnews：老齡犬年度健康花費','https://www.nownews.com/news/6296343'],
+ ['PTT dog 板：18 歲失智犬照顧討論','https://www.ptt.cc/bbs/dog/M.1728611505.A.DED.html'],
+ ['PTT dog 板：16 歲犬夜間大叫','https://www.ptt.cc/bbs/dog/M.1613412912.A.95A.html'],
+ ['PTT dog 板：以為只是老了的案例','https://www.ptt.cc/bbs/dog/M.1656963168.A.3D3.html'],
+ ['PTT cat 板：18 歲貓半夜嚎叫','https://www.ptt.cc/bbs/cat/M.1675676592.A.180.html'],
+ ['Dcard 寵物版：失智狗照顧經驗','https://www.dcard.tw/f/pet/p/257657794'],
+ ['Mumsnet：Dog with dementia','https://www.mumsnet.com/talk/the_doghouse/5461924-please-help-dog-with-dementia'],
+];
+document.getElementById('srcList').innerHTML=src.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
+}
+</script>
+</body>
+</html>

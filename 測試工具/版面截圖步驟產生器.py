@@ -1,0 +1,31 @@
+import json,sys
+tag=sys.argv[1]
+S=lambda n:{"shot":f"ly2-{tag}-{n}"}
+steps=[{"nav":"http://localhost:8766/","wait":800,**S("01onb")},
+{"tag":"onbfit","js":"const o=document.querySelector('.ov'); const b=document.querySelector('[data-act=onbDone]').getBoundingClientRect(), p=document.querySelector('.phone').getBoundingClientRect(); return JSON.stringify({scroll:o.scrollHeight-o.clientHeight,gap:Math.round(p.bottom-b.bottom)})"},
+{"js":"document.querySelector('#pn').value='小麥'; document.querySelector('#pa').value='12'; return 1"},
+{"click":"onbDone","wait":1800,**S("02home")},
+{"js":"document.querySelector('#view').scrollTop=260;return 1",**S("03home-mid")},
+{"js":"document.querySelector('#view').scrollTop=99999;return 1",**S("04home-end")},
+{"click":"tab:album","wait":400,**S("05album")},
+{"click":"tab:bank","wait":400,**S("06bank")},
+{"js":"document.querySelector('#view').scrollTop=99999;return 1",**S("07bank-end")},
+{"click":"tab:quiz","wait":400,**S("08quiz")},
+{"click":"tab:report","wait":400,**S("09report")},
+{"js":"document.querySelector('#view').scrollTop=330;return 1",**S("10report-mid")},
+{"js":"document.querySelector('#view').scrollTop=99999;return 1",**S("11report-end")},
+{"click":"settings","wait":400,**S("12settings")},
+{"js":"(document.querySelector('[data-act=closeSheet]')||document.querySelector('[data-act=close]')).click();return 1","wait":300},
+{"click":"tab:home","wait":300},{"click":"guide","wait":400,**S("13guide")},
+{"js":"const o=document.querySelector('.ov');o.scrollTop=99999;return o.scrollHeight-o.clientHeight",**S("14guide-end")},
+{"click":"rpick","wait":500,**S("15pick")},
+{"js":"document.querySelector('[data-act^=\"rsample:ch:dog_bowl_01\"]').click(); return 1","wait":3500,**S("16mark")},
+{"js":"const o=document.querySelector('.ov');o.scrollTop=99999;return o.scrollHeight-o.clientHeight",**S("17mark-end")},
+{"click":"rgo","wait":400},
+{"js":"for(let i=0;i<240;i++){ if(document.querySelector('[data-act=\"rsave\"],[data-act=\"rswap\"]')) return 'done '+i*0.5; await new Promise(r=>setTimeout(r,500)); } return 'timeout'",**S("18result")},
+{"js":"const o=document.querySelector('.ov');o.scrollTop=99999;return o.scrollHeight-o.clientHeight",**S("19result-end")},
+{"click":"rsave","wait":1500,**S("20saved")},
+{"nav":"http://localhost:8766/?week=40","wait":900,**S("21demo-home")},
+{"click":"tab:bank","wait":400,**S("22demo-bank")},
+{"click":"tab:report","wait":400},{"js":"document.querySelector('#view').scrollTop=500;return 1",**S("23demo-report")}]
+json.dump(steps,open(f"ly2-{tag}.json","w"),ensure_ascii=False)

@@ -1,0 +1,7 @@
+Dataset: Data Sheet 4 (xlsx) - owner + veterinarian frailty items for cats aged 10-20 years
+Citation: Colleran EJ, Delgado MM, Ren Y, German AJ, Gruen ME, Gunn-Moore DA, et al. (2025). A non-randomized pilot study to test the feasibility of developing a frailty scale for pet cats. Frontiers in Veterinary Science 12:1549566.
+URL: https://doi.org/10.3389/fvets.2025.1549566
+Files: figshare 28494479
+License: CC BY 4.0
+Downloaded: 2026-12-09
+Note: Items are coded 1/2 without a codebook in this file; coding direction not confirmed, so NOT analysed.

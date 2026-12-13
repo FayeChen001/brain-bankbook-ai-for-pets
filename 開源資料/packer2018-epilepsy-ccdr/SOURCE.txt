@@ -1,0 +1,7 @@
+Dataset: S1 Dataset (S1_Dataset.xlsx), S1 File (questionnaire PDF)
+Citation: Packer RMA, McGreevy PD, Salvin HE, Valenzuela MJ, Chaplin CM, Volk HA (2018). Cognitive dysfunction in naturally occurring canine idiopathic epilepsy. PLoS ONE 13(2): e0192182.
+URL: https://doi.org/10.1371/journal.pone.0192182
+Files: https://plos.figshare.com/articles/dataset/Cognitive_dysfunction_in_naturally_occurring_canine_idiopathic_epilepsy/5870280
+License: CC BY 4.0 (figshare record and article)
+Downloaded: 2026-12-09
+Note: The CCDR instrument itself is not open-licensed; only the shared response data are used.

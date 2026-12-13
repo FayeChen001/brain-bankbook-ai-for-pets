@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23FFB347'/%3E%3Cg fill='%234A3426'%3E%3Cellipse cx='20' cy='27' rx='10' ry='8'/%3E%3Cellipse cx='8' cy='17' rx='4' ry='5'/%3E%3Cellipse cx='16' cy='9' rx='4' ry='5.5'/%3E%3Cellipse cx='25' cy='9' rx='4' ry='5.5'/%3E%3Cellipse cx='32' cy='17' rx='4' ry='5'/%3E%3C/g%3E%3C/svg%3E">
+<title>腦力存摺｜實測工作台</title>
+<style>body{font:14px/1.5 -apple-system,"PingFang TC",sans-serif;margin:20px;color:#333}table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #ccc;padding:4px 8px;text-align:right}td:first-child,th:first-child{text-align:left}.bad{color:#c33;font-weight:700}.ok{color:#1a8a4a;font-weight:700}button{font-size:15px;padding:8px 14px;margin-right:8px}</style></head>
+<body>
+<h2>實測工作台：用公開授權影片跑真實管線</h2>
+<p>和 App 用同一份程式（real.js、model.js）。對 videos/manifest.json 裡每支影片做逐格偵測，和人工標註的時間比對。</p>
+<button id="go">全部跑一次（輕量模型）</button><button id="go2">全部跑一次（較大模型）</button><span id="st"></span>
+<div id="out"></div>
+<script src="vendor/tf.min.js"></script><script src="vendor/coco-ssd.min.js"></script><script src="model.js?v=1210o"></script><script src="real.js?v=1210o"></script>
+<script>
+const R = BBReal, $ = s => document.querySelector(s);
+async function run(base) {
+  const man = await (await fetch('videos/manifest.json')).json(), rows = [];
+  for (const s of man) {
+    $('#st').textContent = ' 分析中：' + s.file;
+    try {
+      const v = await R.openVideo('videos/' + s.file), gt = s.ground_truth || {};
+      if (s.scenario === 'D') {
+        // 睡眠：沒有人工框選時，掃 3x3 區域取可信度最高者
+        let best = null;
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const roi = { x: 0.1 + i * 0.25, y: 0.1 + j * 0.25, w: 0.3, h: 0.3 }; const r = await R.breath(v, roi); if (!best || r.confidence > best.confidence) best = { ...r, roi, signal: undefined }; }
+        rows.push({ file: s.file, scenario: s.scenario, kind: 'breath', reject: best.reject, camMove: best.camMove, bpm: best.bpm, confidence: +best.confidence.toFixed(2), src: best.src, roi: best.roi, seconds: best.seconds, gt_bpm: gt.breaths_per_min ?? null, gt_conf: gt.confidence ?? null, camera: s.camera });
+      } else {
+        const a = await R.analyze(v, { base });
+        const release = gt.start_s != null ? Math.max(0, gt.start_s - 0.4) : 0, target = gt.target_xy ? { x: gt.target_xy[0], y: gt.target_xy[1] } : { x: -9, y: -9 };
+        const m = R.metrics(a, release, target), q = R.judge(a, m, release);
+        rows.push({ file: s.file, scenario: s.scenario, kind: 'track', model: a.model, n: a.n, coverage: a.coverage, detCoverage: a.detCoverage, src: a.src, brightness: a.brightness, shake: a.shake, multi: a.multi, ms: a.msPerFrame, camera: s.camera, lighting: s.lighting, pets: s.pets_in_frame,
+          release, start_est: m.latency != null ? +(release + m.latency).toFixed(1) : null, start_gt: gt.start_s ?? null, reach_est: m.arrival != null ? +(release + m.arrival).toFixed(1) : null, reach_gt: gt.reach_s ?? null, gt_conf: gt.confidence ?? null,
+          verdict: q.bad || 'valid', warn: q.warn.length, classes: [...new Set(a.track.map(p => p.cls))].join('/') });
+      }
+    } catch (e) { rows.push({ file: s.file, scenario: s.scenario, error: e.message }); }
+    render(rows);
+  }
+  $('#st').textContent = ' 完成'; window.__lab = rows; window.__labDone = true; return rows;
+}
+function render(rows) {
+  const t = rows.filter(r => r.kind === 'track'), b = rows.filter(r => r.kind === 'breath'), e = rows.filter(r => r.error);
+  const c = (v, good) => `<td class="${good ? 'ok' : 'bad'}">${v}</td>`;
+  $('#out').innerHTML = `<h3>追蹤與行為指標</h3><table><tr><th>影片</th><th>情境</th><th>鏡頭</th><th>光線</th><th>追蹤比例</th><th>亮度</th><th>晃動</th><th>多隻</th><th>ms/格</th><th>起步 估/人工</th><th>到達 估/人工</th><th>判定</th><th>辨識成</th></tr>
+  ${t.map(r => `<tr><td>${r.file}</td><td>${r.scenario}</td><td>${r.camera || ''}</td><td>${r.lighting || ''}</td>${c(Math.round(r.coverage * 100) + '%', r.coverage >= .6)}<td>${r.brightness}</td><td>${r.shake}</td><td>${Math.round(r.multi * 100)}%</td><td>${r.ms}</td><td>${r.start_est ?? '—'} / ${r.start_gt ?? '—'}</td><td>${r.reach_est ?? '—'} / ${r.reach_gt ?? '—'}</td><td>${r.verdict}</td><td>${r.classes}</td></tr>`).join('')}</table>
+  <h3>睡眠呼吸</h3><table><tr><th>影片</th><th>鏡頭</th><th>估計（次/分）</th><th>可信度</th><th>人工計數</th></tr>${b.map(r => `<tr><td>${r.file}</td><td>${r.camera || ''}</td><td>${r.bpm ? r.bpm.toFixed(1) : '—'}</td>${c(r.confidence, r.confidence >= .5)}<td>${r.gt_bpm ?? '—'}</td></tr>`).join('')}</table>
+  ${e.length ? '<h3>錯誤</h3>' + e.map(r => `<div>${r.file}: ${r.error}</div>`).join('') : ''}`;
+}
+$('#go').onclick = () => run('lite_mobilenet_v2'); $('#go2').onclick = () => run('mobilenet_v2'); window.__run = run;
+</script></body></html>

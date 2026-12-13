@@ -1,0 +1,38 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prototype",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "/Users/chenhongfei/Claude Code/AI PET/prototype"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "app",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "/Users/chenhongfei/Claude Code/AI PET/app"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "app-https",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/chenhongfei/Claude Code/AI PET/serve_https.py"
+      ],
+      "port": 8767,
+      "url": "https://localhost:8767"
+    }
+  ]
+}

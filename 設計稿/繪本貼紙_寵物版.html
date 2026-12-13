@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>腦力存摺｜繪本貼紙 寵物版</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang TC","Noto Sans TC",sans-serif;background:#f1f1f3;color:#222;padding:28px 20px 60px}
+h1{font-size:22px;margin-bottom:6px}
+.lead{color:#666;font-size:14px;margin-bottom:26px}
+.ver{background:#fff;border-radius:18px;padding:22px;margin:0 auto 26px;max-width:960px}
+.ver h2{font-size:18px;display:flex;align-items:center;gap:10px}
+.ver h2 b{display:inline-flex;min-width:34px;height:30px;padding:0 8px;border-radius:99px;background:#222;color:#fff;align-items:center;justify-content:center;font-size:14px}
+.ver .desc{font-size:13px;color:#666;margin:6px 0 16px;line-height:1.6}
+.row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.col{text-align:center;font-size:12px;color:#888}
+.phone{width:270px;height:560px;border-radius:34px;border:7px solid #1d1d1f;overflow:hidden;position:relative;isolation:isolate;text-align:left;
+  background-color:var(--bg);background-image:var(--pat);color:var(--ink);font-family:"Yuanti TC","PingFang TC",sans-serif;margin-bottom:8px}
+.scr{padding:14px 14px 70px;height:100%;overflow:hidden}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{font-weight:800;font-size:16px;display:flex;align-items:center;gap:6px}
+.pts{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--c2);border:var(--bd);box-shadow:var(--sh2)}
+.card{background:#fff;border-radius:var(--r);padding:11px 12px;margin-bottom:10px;border:var(--bd);box-shadow:var(--sh);position:relative}
+.hero{background:var(--hero);border-radius:var(--r);padding:14px 12px 12px;margin-bottom:10px;border:var(--bd);box-shadow:var(--sh);position:relative}
+.ears::before,.ears::after{content:"";position:absolute;top:-13px;width:34px;height:34px;background:var(--ear);border:var(--bd);z-index:-1}
+.ears::before{left:16px;border-radius:8px 22px 4px 22px;transform:rotate(-8deg)}
+.ears::after{right:16px;border-radius:22px 8px 22px 4px;transform:rotate(8deg)}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--ink);color:#fff;margin-bottom:6px}
+.hero h3{font-size:20px;margin-bottom:4px}
+.hero p{font-size:11.5px;line-height:1.5;max-width:128px}
+.hero .masc{position:absolute;right:6px;top:22px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:13px;padding:9px;border-radius:99px;background:var(--accent);color:#fff;margin-top:10px;border:var(--bd);box-shadow:var(--sh2)}
+.btn.ghost{background:#fff;color:var(--ink)}
+.chips{display:flex;gap:7px;margin-bottom:10px}
+.chip{flex:1;text-align:center;font-size:10.5px;font-weight:700;padding:7px 2px;border-radius:16px;border:var(--bd);box-shadow:var(--sh2)}
+.chip:nth-child(1){background:var(--c1)}.chip:nth-child(2){background:var(--c2)}.chip:nth-child(3){background:var(--c3)}
+.chip i{display:block;font-style:normal;font-size:19px;margin-bottom:1px}
+.sub{font-size:10.5px;color:var(--mute)}
+.h{font-size:13px;font-weight:800;margin-bottom:5px}
+.paws{display:flex;gap:4px;margin-top:7px}
+.paws span{flex:1;aspect-ratio:1;border-radius:50%;background:var(--c2);border:var(--bd2);display:flex;align-items:center;justify-content:center}
+.paws span.off{background:#fff;border-style:dashed}.paws span.off svg{opacity:.18}
+.paws span.gift{background:var(--c4);font-size:12px}
+.tab{position:absolute;left:10px;right:10px;bottom:9px;height:50px;background:#fff;border:var(--bd);border-radius:99px;box-shadow:var(--sh2);display:flex;align-items:center;padding:0 6px}
+.tab div{flex:1;text-align:center;font-size:9px;color:var(--mute);font-weight:700}
+.tab div i{display:block;font-style:normal;font-size:16px;line-height:1.15}
+.tab div.on{background:var(--accent);color:#fff;border-radius:99px;padding:5px 0;border:var(--bd2)}
+.vid{height:196px;border-radius:var(--r);background:linear-gradient(var(--sky) 0 62%,var(--floor) 62%);position:relative;margin-bottom:10px;overflow:hidden;border:var(--bd);box-shadow:var(--sh)}
+.vid .m1{position:absolute;left:50%;top:40px;transform:translateX(-50%)}
+.vid .cup{position:absolute;top:92px;font-size:30px}
+.vid .cap{position:absolute;left:8px;right:8px;bottom:8px;font-size:12.5px;font-weight:900;background:#fff;border:var(--bd2);border-radius:99px;padding:4px 10px;text-align:center}
+.vid .stk{position:absolute;right:8px;top:8px;font-size:11px;font-weight:900;background:var(--c2);border:var(--bd2);padding:4px 9px;border-radius:12px;transform:rotate(8deg)}
+.vid .star{position:absolute;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.m{border-radius:16px;padding:8px 10px;border:var(--bd);box-shadow:var(--sh2)}
+.m:nth-child(1){background:var(--c1)}.m:nth-child(2){background:var(--c2)}.m:nth-child(3){background:var(--c3)}.m:nth-child(4){background:var(--c4)}
+.m b{font-size:18px;display:block}.m span{font-size:10px;color:var(--ink);opacity:.65}
+.two{display:flex;gap:8px;margin-bottom:10px}.two .btn{flex:1;margin-top:0}
+.pet{display:flex;gap:10px;align-items:center}
+.ava{width:50px;height:50px;border-radius:50%;background:var(--c2);display:flex;align-items:center;justify-content:center;border:var(--bd);flex:none}
+.say{display:flex;gap:6px;align-items:flex-end;margin-bottom:10px}
+.bub{flex:1;background:var(--c2);border:var(--bd);box-shadow:var(--sh2);border-radius:16px 16px 16px 4px;padding:9px 10px;font-size:11px;line-height:1.5}
+.bub b{display:block;font-size:12px}
+.li{display:flex;justify-content:space-between;font-size:11.5px;padding:6px 0;border-bottom:1.5px dashed var(--dash)}
+.li:last-child{border:0}
+.up{color:#E8552D;font-weight:800}.ok{color:#1FA971;font-weight:800}
+.hb{position:absolute;right:74px;top:-13px;z-index:2;background:#fff;border:var(--bd2);border-radius:12px 12px 2px 12px;font-size:10px;font-weight:800;padding:4px 7px;white-space:nowrap}
+
+/* E1 奶油小麥 */
+.e1{--bg:#FFF3D1;--ink:#4A3426;--mute:#a08a72;--accent:#FF9A3D;--hero:#FFD977;--ear:#E9A85C;--c1:#D6F3E2;--c2:#FFE39A;--c3:#FFD2DE;--c4:#DCE5FF;--r:22px;
+ --bd:2.5px solid #4A3426;--bd2:2px solid #4A3426;--sh:4px 4px 0 #4A3426;--sh2:3px 3px 0 #4A3426;--dash:#4A342633;--sky:#CDEBFF;--floor:#F4D9A6;
+ --pat:radial-gradient(#F6DFA0 2.5px,#0000 3px);background-size:22px 22px}
+/* E2 貓狗好朋友 */
+.e2{--bg:#E6F7EF;--ink:#2B2B45;--mute:#7c7c94;--accent:#7C5CFF;--hero:#FFD3E4;--ear:#FF9FC2;--c1:#D5F5E3;--c2:#FFE9A8;--c3:#E2DBFF;--c4:#FFD6E7;--r:20px;
+ --bd:2.5px solid #2B2B45;--bd2:2px solid #2B2B45;--sh:4px 4px 0 #2B2B45;--sh2:3px 3px 0 #2B2B45;--dash:#2B2B4533;--sky:#BFE3FF;--floor:#C9EFD9;
+ --pat:radial-gradient(#CDEEDD 2.5px,#0000 3px);background-size:22px 22px}
+/* E3 肉球軟糖 */
+.e3{--bg:#FFEDF1;--ink:#5B3A3A;--mute:#b08f93;--accent:#FF7C9C;--hero:#FFC9D6;--ear:#FF9DB5;--c1:#FFF1B8;--c2:#FFDCE5;--c3:#D9F2FF;--c4:#E0F5D4;--r:28px;
+ --bd:0;--bd2:0;--sh:0 6px 0 #F5C3CF;--sh2:0 4px 0 #F5C3CF;--dash:#5B3A3A22;--sky:#D9F2FF;--floor:#FFE1B5;
+ --pat:radial-gradient(#FFDDE5 3px,#0000 3.5px);background-size:26px 26px}
+.e3 .tab div.on{box-shadow:0 3px 0 #E55E80}.e3 .btn{box-shadow:0 4px 0 #E55E80}.e3 .btn.ghost{box-shadow:0 4px 0 #F5C3CF}
+.e3 .paws span{background:#FFC9D6}.e3 .paws span.off{border:2px dashed #F5C3CF}
+</style>
+</head>
+<body>
+<h1>腦力存摺｜繪本貼紙・寵物版</h1>
+<p class="lead">以上一輪的 E 版為底，加入寵物角色「小麥」、耳朵卡片、肉球集點、對話泡泡。三個方向，請選一個或混搭。</p>
+<div id="root"></div>
+<script>
+const O='#4A3426';
+function dog(s,o){o=o||{};return `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><g stroke="${O}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="17" cy="48" rx="13" ry="24" fill="#B9763C" transform="rotate(14 17 48)"/><ellipse cx="83" cy="48" rx="13" ry="24" fill="#B9763C" transform="rotate(-14 83 48)"/>
+<circle cx="50" cy="52" r="36" fill="#F5C582"/><ellipse cx="50" cy="66" rx="19" ry="15" fill="#FFF6E6"/>
+<ellipse cx="50" cy="58" rx="6.5" ry="5" fill="${O}"/><path d="M50 63v6M42 70q8 7 16 0" fill="none"/>
+${o.tongue?'<path d="M45 73q0 11 5 11t5-11z" fill="#FF8FA3"/>':''}
+</g>${o.wink?`<path d="M27 46q6-6 12 0" stroke="${O}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`:`<circle cx="34" cy="46" r="4.5" fill="${O}"/><circle cx="35.5" cy="44.5" r="1.5" fill="#fff"/>`}
+<circle cx="66" cy="46" r="4.5" fill="${O}"/><circle cx="67.5" cy="44.5" r="1.5" fill="#fff"/>
+<ellipse cx="25" cy="60" rx="6" ry="4" fill="#FF9FB2" opacity=".75"/><ellipse cx="75" cy="60" rx="6" ry="4" fill="#FF9FB2" opacity=".75"/></svg>`}
+function cat(s){return `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><g stroke="${O}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M18 46L16 14l26 14z" fill="#B8B8C8"/><path d="M82 46l2-32-26 14z" fill="#B8B8C8"/>
+<ellipse cx="50" cy="56" rx="36" ry="32" fill="#D9D9E6"/><path d="M50 64l-4-5h8z" fill="#FF8FA3"/>
+<path d="M50 64q-5 7-10 2M50 64q5 7 10 2M20 58H6M21 65L8 70M80 58h14M79 65l13 5" fill="none"/></g>
+<ellipse cx="35" cy="52" rx="4" ry="5.5" fill="${O}"/><ellipse cx="65" cy="52" rx="4" ry="5.5" fill="${O}"/><circle cx="36" cy="50" r="1.4" fill="#fff"/><circle cx="66" cy="50" r="1.4" fill="#fff"/>
+<ellipse cx="25" cy="66" rx="6" ry="4" fill="#FF9FB2" opacity=".75"/><ellipse cx="75" cy="66" rx="6" ry="4" fill="#FF9FB2" opacity=".75"/></svg>`}
+const paw=(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" fill="${c||O}"><ellipse cx="20" cy="27" rx="10" ry="8"/><ellipse cx="8" cy="17" rx="4" ry="5"/><ellipse cx="16" cy="9" rx="4" ry="5.5"/><ellipse cx="25" cy="9" rx="4" ry="5.5"/><ellipse cx="32" cy="17" rx="4" ry="5"/></svg>`;
+const V=[
+ ['E1','奶油小麥','e1','奶油黃加焦糖棕框線。主角是狗狗「小麥」：卡片長出垂耳、首頁會跟你說話、集點是蓋肉球印章。最溫暖、最像繪本。',false],
+ ['E2','貓狗好朋友','e2','沿用上一版的粉紅薄荷配色，加入貓狗雙主角（小麥和灰灰），首頁依你養的毛孩換角色。色彩最活潑，狗貓飼主都照顧到。',true],
+ ['E3','肉球軟糖','e3','拿掉黑框線，改成軟糖般的厚底色塊和粉色肉球。最柔軟、最「療癒系」，像日系寵物手帳。',false],
+];
+const tab=on=>`<div class="tab">${[['🎬','挑戰'],['📒','存摺'],['💬','小聊聊'],['🦴','點數'],['🩺','報告']].map((t,i)=>`<div class="${i==on?'on':''}"><i>${t[0]}</i>${t[1]}</div>`).join('')}</div>`;
+const hd=`<div class="hd"><div class="logo">${paw(18)} 腦力存摺</div><div class="pts">🦴 320</div></div>`;
+const home=duo=>`<div class="scr">${hd}
+ <div class="hero ears"><span class="tag">本週挑戰</span><h3>藏零食挑戰</h3><p>當面把零食藏進杯子，等 20 秒再放開，拍下牠找零食的樣子。</p>
+ <div class="hb">今天玩這個！</div><div class="masc">${duo?cat(46)+'<br>':''}${dog(duo?62:84,{tongue:1})}</div>
+ <div class="btn">${paw(14,'#fff')} 開始拍攝</div></div>
+ <div class="chips"><div class="chip"><i>🧺</i>繞路</div><div class="chip"><i>📣</i>叫名字</div><div class="chip"><i>🧸</i>新玩具</div></div>
+ <div class="card"><div class="h">已經集到 6 個肉球 🔥</div><div class="sub">集滿 8 個，捐 1 公斤飼料給浪浪</div>
+ <div class="paws">${Array(6).fill('<span>'+paw(15)+'</span>').join('')}<span class="off">${paw(15)}</span><span class="gift">🎁</span></div></div>
+ <div class="card"><div class="h">今日小任務</div><div class="li"><span>📷 拍飯碗</span><b>🦴 +5</b></div><div class="li"><span>😴 錄 30 秒睡覺</span><b>🦴 +10</b></div></div>
+ ${tab(0)}</div>`;
+const result=duo=>`<div class="scr">${hd}
+ <div class="vid"><span class="star" style="left:16px;top:18px">⭐</span><span class="star" style="left:54px;top:48px;font-size:11px">✨</span><span class="star" style="right:60px;top:52px;font-size:12px">✨</span>
+ <div class="stk">好棒！</div><span class="cup" style="left:22px">🥤</span><span class="cup" style="right:22px">🥤</span><div class="m1">${dog(96,{tongue:1,wink:1})}</div>
+ <div class="cap">小麥 3.2 秒找到零食！</div></div>
+ <div class="two"><div class="btn">分享到 IG</div><div class="btn ghost">儲存影片</div></div>
+ <div class="h">挑戰成功，蓋一個肉球 ${paw(14)}　🦴 +20</div>
+ <div class="grid"><div class="m"><b>3.2 秒</b><span>找到零食</span></div><div class="m"><b>✓ 選對</b><span>先選的杯子</span></div><div class="m"><b>92%</b><span>路線直接程度</span></div><div class="m"><b>0 次</b><span>途中停頓</span></div></div>
+ ${tab(0)}</div>`;
+const chart=`<svg viewBox="0 0 230 72" width="100%"><rect x="0" y="44" width="230" height="15" rx="7" fill="var(--c1)"/><polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="4,54 18,51 32,55 46,50 60,53 75,52 90,49 105,54 120,51 135,52 150,46 165,39 180,32 195,25 210,17 224,10"/><circle cx="224" cy="10" r="5" fill="#fff" stroke="var(--accent)" stroke-width="3"/></svg>`;
+const bank=duo=>`<div class="scr">${hd}
+ <div class="card"><div class="pet"><div class="ava">${dog(42)}</div><div><div class="h" style="margin:0">小麥的存摺</div><div class="sub">12 歲・米克斯・已存 40 週</div></div></div></div>
+ <div class="say">${dog(40)}<div class="bub"><b>最近我找零食變慢了</b>已經連續 4 週。這不是診斷，但多留意我一下喔。</div></div>
+ <div class="card"><div class="h">找到零食的時間</div><div class="sub">色帶是牠自己的平常範圍</div>${chart}</div>
+ <div class="card"><div class="li"><span>🥤 找零食</span><b class="up">7.7 秒 ↑</b></div><div class="li"><span>🌙 夜間踱步</span><b class="up">6.7 次 ↑</b></div><div class="li"><span>😴 睡眠呼吸</span><b class="ok">21 次 平常</b></div></div>
+ ${tab(1)}</div>`;
+document.getElementById('root').innerHTML=V.map(v=>`<section class="ver"><h2><b>${v[0]}</b>${v[1]}</h2><p class="desc">${v[3]}</p>
+ <div class="row">${[['首頁',home(v[4])],['挑戰結果',result(v[4])],['腦力存摺',bank(v[4])]].map(s=>`<div class="col"><div class="phone ${v[2]}">${s[1]}</div>${s[0]}</div>`).join('')}</div></section>`).join('');
+</script>
+</body>
+</html>

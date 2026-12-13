@@ -1,0 +1,6 @@
+Dataset: S1 Dataset (Stewart_et_al_data.csv), S1 File, S1 Table
+Citation: Stewart L, MacLean EL, Ivy D, Woods V, Cohen E, Rodriguez K, McIntyre M, Mukherjee S, Call J, Kaminski J, Miklosi A, Wrangham RW, Hare B (2015). Citizen Science as a New Tool in Dog Cognition Research. PLoS ONE 10(9): e0135176.
+URL: https://doi.org/10.1371/journal.pone.0135176
+License: CC BY 4.0 (article; supporting information distributed with it)
+Downloaded: 2026-12-09
+Note: No dog age column in the shared data.

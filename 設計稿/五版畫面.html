@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>腦力存摺｜五版畫面風格</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang TC","Noto Sans TC",sans-serif;background:#f1f1f3;color:#222;padding:28px 20px 60px}
+h1{font-size:22px;margin-bottom:6px}
+.lead{color:#666;font-size:14px;margin-bottom:26px}
+.ver{background:#fff;border-radius:18px;padding:22px;margin:0 auto 26px;max-width:960px}
+.ver h2{font-size:18px;display:flex;align-items:center;gap:10px}
+.ver h2 b{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#222;color:#fff;align-items:center;justify-content:center;font-size:15px}
+.ver .desc{font-size:13px;color:#666;margin:6px 0 16px;line-height:1.6}
+.row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.col{text-align:center;font-size:12px;color:#888}
+.phone{width:270px;height:560px;border-radius:34px;border:7px solid #1d1d1f;overflow:hidden;position:relative;text-align:left;
+  background:var(--bg);color:var(--ink);font-family:var(--font);margin-bottom:8px}
+.scr{padding:16px 14px 70px;height:100%;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.logo{font-weight:800;font-size:16px}
+.pts{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--chip);color:var(--accent);border:var(--border)}
+.card{background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:10px;border:var(--border);box-shadow:var(--shadow)}
+.hero{background:var(--hero);color:var(--heroInk);border-radius:var(--r);padding:14px;margin-bottom:10px;border:var(--border);box-shadow:var(--shadow)}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--tagBg);color:var(--tagInk);margin-bottom:6px}
+.hero h3{font-size:20px;margin-bottom:4px}
+.hero p{font-size:11.5px;line-height:1.5;opacity:.85}
+.btn{display:block;text-align:center;font-weight:800;font-size:13px;padding:10px;border-radius:var(--rb);background:var(--accent);color:var(--onAccent);margin-top:10px;border:var(--border);box-shadow:var(--shadow)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.chips{display:flex;gap:6px;margin-bottom:10px}
+.chip{flex:1;text-align:center;font-size:10.5px;padding:8px 2px;border-radius:var(--rb);background:var(--card);border:var(--border);box-shadow:var(--shadow)}
+.chip i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
+.sub{font-size:10.5px;color:var(--mute)}
+.h{font-size:13px;font-weight:800;margin-bottom:6px}
+.streak{display:flex;gap:5px;margin-top:6px}
+.streak span{flex:1;height:22px;border-radius:6px;background:var(--accent);opacity:.9}
+.streak span.off{background:var(--line);opacity:1}
+.tab{position:absolute;left:0;right:0;bottom:0;height:54px;background:var(--tabBg);border-top:1px solid var(--line);display:flex}
+.tab div{flex:1;text-align:center;font-size:9.5px;color:var(--mute);padding-top:8px}
+.tab div i{display:block;font-style:normal;font-size:17px}
+.tab div.on{color:var(--accent);font-weight:800}
+.vid{height:190px;border-radius:var(--r);background:var(--vid);position:relative;margin-bottom:10px;overflow:hidden;border:var(--border)}
+.vid .dog{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:64px}
+.vid .cap{position:absolute;left:10px;bottom:10px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 4px #0008}
+.vid .stk{position:absolute;right:10px;top:10px;font-size:10px;font-weight:800;background:var(--accent);color:var(--onAccent);padding:3px 8px;border-radius:99px;transform:rotate(4deg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.m{background:var(--card);border-radius:var(--rb);padding:9px 10px;border:var(--border);box-shadow:var(--shadow)}
+.m b{font-size:19px;display:block;font-family:var(--num)}
+.m span{font-size:10px;color:var(--mute)}
+.two{display:flex;gap:8px}.two .btn{flex:1;margin-top:0}
+.pet{display:flex;gap:10px;align-items:center}
+.ava{width:42px;height:42px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:24px;border:var(--border)}
+.alert{background:var(--alertBg);color:var(--alertInk);border-radius:var(--rb);padding:10px;font-size:11px;line-height:1.55;margin-bottom:10px;border:var(--border)}
+.alert b{display:block;font-size:12px;margin-bottom:2px}
+.li{display:flex;justify-content:space-between;font-size:11.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.li:last-child{border:0}.li b{font-family:var(--num)}
+.up{color:var(--warn);font-weight:800}.ok{color:var(--good);font-weight:800}
+
+/* A 暖橘療癒 */
+.tA{--bg:#FFF6EF;--card:#fff;--ink:#3b2a22;--mute:#a08878;--accent:#FF8A5C;--onAccent:#fff;--chip:#FFE4D6;--hero:linear-gradient(160deg,#FFE0CF,#FFF0E6);--heroInk:#3b2a22;--tagBg:#FF8A5C;--tagInk:#fff;--r:20px;--rb:14px;--border:0;--shadow:0 2px 10px #c9856020;--line:#f0dfd3;--tabBg:#fff;--vid:linear-gradient(180deg,#FFD9C2,#F6B998);--alertBg:#FFF1D6;--alertInk:#7a5310;--warn:#E07A1F;--good:#3FA36C;--font:"PingFang TC","Noto Sans TC",sans-serif;--num:inherit}
+/* B 存摺本 */
+.tB{--bg:#F4EFE3;--card:#FFFDF6;--ink:#1F3B2F;--mute:#7d8577;--accent:#1F5C45;--onAccent:#F8E9B8;--chip:#E7E0CC;--hero:#1F5C45;--heroInk:#F8F1DA;--tagBg:#D9B44A;--tagInk:#1F3B2F;--r:6px;--rb:4px;--border:1px solid #cfc6ad;--shadow:none;--line:#d8cfb6;--tabBg:#FFFDF6;--vid:linear-gradient(180deg,#d9d2bb,#b9c4a8);--alertBg:#FBF0C9;--alertInk:#6b4d00;--warn:#B4441F;--good:#1F5C45;--font:"Songti TC","Noto Serif TC",serif;--num:"Courier New",monospace}
+.tB .card{background-image:repeating-linear-gradient(#0000 0 23px,#e6dec6 23px 24px)}
+.tB .logo::after{content:" 通帳";font-size:10px;letter-spacing:2px;color:#D9B44A}
+.tB .stamp{position:absolute;right:18px;top:268px;width:62px;height:62px;border:2.5px solid #B4441F;color:#B4441F;border-radius:50%;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.8;text-align:center;line-height:1.2}
+/* C 短影音潮流 */
+.tC{--bg:#0F0F14;--card:#1B1B24;--ink:#F5F5F7;--mute:#8d8da0;--accent:#FFE14D;--onAccent:#111;--chip:#26263a;--hero:linear-gradient(135deg,#FF4D7E,#FF8A3D);--heroInk:#fff;--tagBg:#111;--tagInk:#FFE14D;--r:22px;--rb:99px;--border:0;--shadow:none;--line:#2b2b3a;--tabBg:#14141b;--vid:linear-gradient(160deg,#5b2bd9,#FF4D7E);--alertBg:#3a2d10;--alertInk:#FFE14D;--warn:#FF7A59;--good:#5CF2A5;--font:"PingFang TC","Noto Sans TC",sans-serif;--num:inherit}
+.tC .m,.tC .chip,.tC .alert{border-radius:16px}.tC .hero h3{font-size:24px;font-weight:900}
+/* D 專業紅白 */
+.tD{--bg:#FAFAFA;--card:#fff;--ink:#2D2D2D;--mute:#8a8a8a;--accent:#E2001A;--onAccent:#fff;--chip:#FFF1F3;--hero:#fff;--heroInk:#2D2D2D;--tagBg:#FFF1F3;--tagInk:#E2001A;--r:12px;--rb:8px;--border:1px solid #ececec;--shadow:none;--line:#ececec;--tabBg:#fff;--vid:linear-gradient(180deg,#f3f3f3,#dedede);--alertBg:#FFF1F3;--alertInk:#9c0012;--warn:#E2001A;--good:#2E8B57;--font:"PingFang TC","Noto Sans TC",sans-serif;--num:inherit}
+.tD .hero{border-left:0;border-top:4px solid #E2001A}
+/* E 繪本貼紙 */
+.tE{--bg:#EAF7F1;--card:#fff;--ink:#22223B;--mute:#77778c;--accent:#7C5CFF;--onAccent:#fff;--chip:#FFE9A8;--hero:#FFD6E7;--heroInk:#22223B;--tagBg:#22223B;--tagInk:#fff;--r:18px;--rb:14px;--border:2.5px solid #22223B;--shadow:4px 4px 0 #22223B;--line:#22223B33;--tabBg:#fff;--vid:#BFE3FF;--alertBg:#FFE9A8;--alertInk:#22223B;--warn:#FF5C5C;--good:#1FA971;--font:"Yuanti TC","PingFang TC",sans-serif;--num:inherit}
+.tE .tab{border-top:2.5px solid #22223B}.tE .m:nth-child(1){background:#D8F5E5}.tE .m:nth-child(2){background:#FFE9A8}.tE .m:nth-child(3){background:#E2DBFF}.tE .m:nth-child(4){background:#FFD6E7}
+</style>
+</head>
+<body>
+<h1>腦力存摺｜五版畫面風格</h1>
+<p class="lead">每版都是同樣三個畫面：首頁（本週挑戰）、挑戰結果（短影音）、腦力存摺（趨勢與提醒）。請選一版，或告訴我想混搭哪幾版的元素。</p>
+<div id="root"></div>
+<script>
+const V=[
+ ['A','暖橘療癒','tA','延續目前原型的暖色調，圓潤、溫柔。最不讓人聯想到「健康檢查」，適合不想面對變老的飼主。'],
+ ['B','存摺本','tB','把「存摺」做到底：米色紙張、橫線、印章、等寬數字。每次挑戰像存入一筆紀錄，記憶點最強，和評審解釋名字時最直覺。'],
+ ['C','短影音潮流','tC','深色底加亮色，像短影音 App。最年輕、最適合 IG 分享的氛圍，Demo 影片開場「這只是個好玩的 App」最有說服力。'],
+ ['D','專業紅白','tD','白底加法國皇家紅，乾淨俐落。和提案簡報同一套視覺，獸醫報告看起來最可信，但比較不「好玩」。'],
+ ['E','繪本貼紙','tE','粗框線、色塊、貼紙感。最可愛、辨識度高，短影音貼圖和集點徽章可以用同一套風格延伸。'],
+];
+const tab=on=>`<div class="tab">${[['🎬','挑戰'],['📒','存摺'],['💬','小聊聊'],['🎁','點數'],['🩺','報告']].map((t,i)=>`<div class="${i==on?'on':''}"><i>${t[0]}</i>${t[1]}</div>`).join('')}</div>`;
+const hdr=`<div class="top"><div class="logo">🐾 腦力存摺</div><div class="pts">320 點</div></div>`;
+const home=()=>`<div class="scr">${hdr}
+ <div class="hero"><span class="tag">本週挑戰</span><h3>藏零食挑戰 🥤</h3><p>當面把零食藏進杯子，等 20 秒再放開，拍下牠找零食的樣子。</p><div class="btn">開始拍攝</div></div>
+ <div class="chips"><div class="chip"><i>🧺</i>繞路</div><div class="chip"><i>📣</i>叫名字</div><div class="chip"><i>🧸</i>新玩具</div></div>
+ <div class="card"><div class="h">連續挑戰 6 週 🔥</div><div class="sub">再 2 週可換「捐 1 公斤飼料給收容所」</div><div class="streak"><span></span><span></span><span></span><span></span><span></span><span></span><span class="off"></span><span class="off"></span></div></div>
+ <div class="card"><div class="h">今日小任務</div><div class="li"><span>📷 拍飯碗</span><b>+5</b></div><div class="li"><span>😴 錄 30 秒睡覺</span><b>+10</b></div></div>
+ ${tab(0)}</div>`;
+const result=()=>`<div class="scr">${hdr}
+ <div class="vid"><div class="stk">第 6 週</div><div class="dog">🐕</div><div class="cap">小麥 3.2 秒找到零食！</div></div>
+ <div class="two" style="margin-bottom:10px"><div class="btn">分享到 IG</div><div class="btn ghost">儲存影片</div></div>
+ <div class="h">挑戰成功 +20 點 🎉</div>
+ <div class="grid"><div class="m"><b>3.2 秒</b><span>找到零食</span></div><div class="m"><b>✓ 選對</b><span>先選的杯子</span></div><div class="m"><b>92%</b><span>路線直接程度</span></div><div class="m"><b>0 次</b><span>途中停頓</span></div></div>
+ <div class="btn ghost" style="margin-top:0">存入腦力存摺</div>
+ ${tab(0)}</div>`;
+const chart=`<svg viewBox="0 0 230 80" width="100%"><rect x="0" y="48" width="230" height="16" fill="var(--line)" opacity=".55"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="0,58 15,55 30,59 45,54 60,57 75,56 90,53 105,58 120,55 135,56 150,50 165,42 180,34 195,27 210,18 230,10"/><circle cx="230" cy="10" r="3.5" fill="var(--warn)"/></svg>`;
+const bank=(k)=>`<div class="scr">${hdr}
+ <div class="card"><div class="pet"><div class="ava">🐕</div><div><div class="h" style="margin:0">小麥</div><div class="sub">12 歲・米克斯・已記錄 40 週</div></div></div></div>
+ <div class="alert"><b>最近有持續性的變化</b>找零食的時間連續 4 週變慢。這不是診斷，但值得多留意。</div>
+ <div class="card"><div class="h">找到零食的時間</div><div class="sub">色帶是牠自己的平常範圍</div>${chart}</div>
+ <div class="card"><div class="li"><span>找零食</span><b class="up">7.7 秒 ↑</b></div><div class="li"><span>夜間踱步</span><b class="up">6.7 次 ↑</b></div><div class="li"><span>睡眠呼吸</span><b class="ok">21 次 平常</b></div></div>
+ ${k=='tB'?'<div class="stamp">第40週<br>已存入</div>':''}
+ ${tab(1)}</div>`;
+document.getElementById('root').innerHTML=V.map(v=>`<section class="ver"><h2><b>${v[0]}</b>${v[1]}</h2><p class="desc">${v[3]}</p>
+ <div class="row">${[['首頁',home()],['挑戰結果',result()],['腦力存摺',bank(v[2])]].map(s=>`<div class="col"><div class="phone ${v[2]}">${s[1]}</div>${s[0]}</div>`).join('')}</div></section>`).join('');
+</script>
+</body>
+</html>

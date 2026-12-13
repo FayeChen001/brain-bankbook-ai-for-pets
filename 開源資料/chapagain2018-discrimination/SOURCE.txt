@@ -1,0 +1,6 @@
+Dataset: Data Sheets 1-4 (pdf + csv) - touchscreen discrimination learning in pet dogs >6 years
+Citation: Chapagain D, Viranyi Z, Huber L, Serra J, Schoesswender J, Range F (2018). Effect of Age and Dietary Intervention on Discrimination Learning in Pet Dogs. Frontiers in Psychology 9:2217.
+URL: https://doi.org/10.3389/fpsyg.2018.02217
+Files: figshare 7336991, 7336994, 7336997, 7337000
+License: CC BY 4.0
+Downloaded: 2026-12-09

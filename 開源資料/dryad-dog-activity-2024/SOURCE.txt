@@ -1,0 +1,6 @@
+Dataset: Data and code for: A standardised approach to quantifying activity in domestic dogs (LMM_input_data.csv, README.md)
+Citation: Karimjee K, Harron R, Piercy R, Daley M (2024). A standardised approach to quantifying activity in domestic dogs. Royal Society Open Science 11:240119. Data: Dryad doi:10.5061/dryad.m0cfxppbs
+URL: https://doi.org/10.5061/dryad.m0cfxppbs (files fetched from the Zenodo mirror, record 11904922)
+License: CC0 1.0
+Downloaded: 2026-12-09
+Note: Beagles aged 3-13 months only; not usable for senior-age norms. Not analysed.

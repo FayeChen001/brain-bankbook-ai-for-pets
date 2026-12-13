@@ -1,0 +1,6 @@
+Dataset: Table 1 (xlsx) - gait speed, CADES, cognitive tests per dog
+Citation: Mondino A, Khan M, Case B, Fefer G, Panek WK, Gruen ME, Olby NJ (2023). Winning the race with aging: age-related changes in gait speed and its association with cognitive performance in dogs. Frontiers in Veterinary Science 10:1150590.
+URL: https://doi.org/10.3389/fvets.2023.1150590
+Files: https://doi.org/10.3389/fvets.2023.1150590.s001 (figshare 23521002)
+License: CC BY 4.0
+Downloaded: 2026-12-09

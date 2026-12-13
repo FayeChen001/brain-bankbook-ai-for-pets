@@ -1,0 +1,6 @@
+Dataset: Data Sheets 1-2 (supplementary PDFs only; raw data NOT public - 'available from the authors')
+Citation: Garcia E, Darder P, Arguelles J, Salas-Mani A, Torre C, Apper E, Bowen J, Fatjo J (2026). Which aspects of the everyday behavior of older dogs correlate with performance on a visuo-spatial memory test and the canine cognitive dysfunction rating scale (CCDR)? Frontiers in Aging Neuroscience 18. 
+URL: https://doi.org/10.3389/fnagi.2026.1678032
+License: CC BY 4.0 (figshare records 31240066, 31240069)
+Downloaded: 2026-12-09
+Note: Not analysed (no per-dog raw data).
