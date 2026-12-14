@@ -21,7 +21,7 @@
     donated: 0, stamps: 0, pick: null, tab: 'home', care: {}, rests: [], reelN: 0, mood: 'happy' };
   const DEF_D = { week: 6, over: {}, extra: [], quiz: null, quizDraft: null, quizPaidAt: null, daily: {}, points: 120, log: [], redeemed: 0, care: {}, rests: [], cond: 'good' };
   const clone = o => JSON.parse(JSON.stringify(o));
-  const TAB_KEYS = ['home', 'album', 'bank', 'quiz', 'report', 'points'];
+  const TAB_KEYS = ['home', 'feed', 'album', 'bank', 'quiz', 'report', 'points'];
   function cleanPet(p) {
     p = p && typeof p === 'object' ? p : {};
     const name = (typeof p.name === 'string' ? p.name : '').trim().slice(0, 8) || DEF_U.pet.name;
@@ -444,11 +444,11 @@
   const kindZh = () => (U.pet.kind === 'cat' ? '貓' : '狗');
 
   // ── 分頁 ─────────────────────────────────────────────
-  const TABS = [['home', '🎬', '挑戰'], ['album', '📔', '回憶'], ['bank', '📒', '存摺'], ['quiz', '💬', '小聊聊'], ['report', '🩺', '報告']];
-  function renderTab() { $('#tab').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab:${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join(''); }
+  const TABS = [['home', '🐾', '挑戰'], ['feed', '🎞', '影片'], ['album', '📔', '回憶'], ['bank', '📒', '存摺'], ['quiz', '💬', '小聊聊'], ['report', '🩺', '報告']];
+  function renderTab() { $('#tab').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab:${t[0]}"${S.tab === t[0] ? ' aria-current="page"' : ''}><i>${t[1]}</i>${t[2]}</button>`).join(''); }
 
   function vHome() {
-    const C = M.CHALLENGES, c = C[S.ch], k = card(), a = A(), demo = mode === 'demo', nm = pname(), own = S.ch !== CORE;
+    const C = M.CHALLENGES, c = C[S.ch], k = card(), a = A(), demo = mode === 'demo', nm = pname(), own = S.ch !== CORE, care = insight(a);
     // 本週＝mineWeek 的那一週。只有「有效」的藏零食影片才算本週已完成；被退回的花絮、請假各有自己的說法
     const inWk = x => a.weekStart != null && +new Date(x.at) >= a.weekStart && +new Date(x.at) <= Date.now() + DAY;
     const wkHide = !demo && !own ? (a.hide || []).filter(inWk) : [], doneC = wkHide.filter(x => !(x.q && x.q.bad)).pop() || null, rej = doneC ? [] : wkHide.filter(x => x.q && x.q.bad);
@@ -470,6 +470,8 @@
       <button class="btn" data-act="guide" id="herobtn">${paw(16, 'currentColor')} ${doneC ? again : rej.length ? '再拍一次' : '開始挑戰'}</button>
       <div class="sub center" id="heronote" style="margin-top:8px;color:var(--ink)"${own ? ` data-act="ch:${CORE}"` : ''}>${own ? `加碼挑戰不算進趨勢。<u>回到本週挑戰：${C[CORE].chip}</u>` : heroNote}</div></div>
     <div class="chips">${Object.keys(C).map(x => `<div class="chip ${x === S.ch ? 'on' : ''}" data-act="ch:${x}">${x === CORE ? '' : '<em>加碼</em>'}<i>${C[x].emoji}</i>${C[x].chip}</div>`).join('')}</div>
+    <div class="card"><div class="h">可愛值得分享，變化值得留下</div><div class="sub">把${nm}的日常剪成精華，留住每一次小成就。健康數值只留在存摺與報告，分享影片不附上。</div><button class="btn sm ghost" data-act="tab:album">看看我的精華與回憶</button></div>
+    <div class="card" id="care-progress"><div class="h">${care.needsVet ? '有變化，看看觀察報告' : care.watch.length ? '最近有幾次不太一樣' : '照護紀錄進度'}${demo ? '<small class="demo-tag">示範資料</small>' : ''}</div><div class="sub">${care.needsVet ? '有紀錄需要進一步評估，可把報告帶給獸醫討論。<br>' : care.watch.length ? '有指標正在留意中，請到存摺查看日期與變化。<br>' : ''}${a.ready ? '已建立自己的藏零食基準，持續記錄才能比較變化。' : `有效藏零食紀錄 ${a.lat.length} / ${BASE_N} 次；藏零食基準建立前，無法判定這項表現是否持續偏離。`}<br>追蹤的是已存下的挑戰表現與睡眠呼吸，並非全天候監控。觀察到的其他變化可補進日記或小聊聊。</div><div class="two"><button class="btn sm" data-act="tab:${care.needsVet ? 'report' : 'bank'}">${care.needsVet ? '看觀察報告' : '看趨勢與變化'}</button><button class="btn sm ghost" data-act="tab:quiz">補充日常觀察</button></div></div>
     <div class="card"><div class="h">已經集到 ${k.on} 個肉球 ${k.on ? '🔥' : '🐾'}</div><div class="sub">${demo ? '每完成一次挑戰蓋一個。' : '每個挑戰每天第一支存下的影片蓋一個。'}集滿 ${STAMP_N} 個，就替浪浪捐 1 公斤飼料（示範：合作對象洽談中）。${k.cards ? `已集滿 ${k.cards} 張、捐出 ${k.donated} 公斤。` : ''}</div>
       ${pawCard()}</div>
     <div class="card"><div class="h">今日小任務</div>${tasks}<div class="sub" style="margin-top:6px">每種任務每天計點一次，隔天重新開始。</div></div>
