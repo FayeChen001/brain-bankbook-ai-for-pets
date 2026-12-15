@@ -67,3 +67,5 @@
 @media(prefers-reduced-motion:reduce){.fv-catch.catching .fv-pet,.fv-catch.catching .fv-treat,.fv-catch.catching .fv-ground{animation:none}.fv-catch.catching .fv-treat{opacity:1}}
 
 @media(max-height:780px){.fv-media{aspect-ratio:1/1}}
+
+.fv-row[hidden],.fv-nav[hidden]{display:none}

@@ -41,7 +41,9 @@
 
   // ── 存檔（只在這支裝置）──
   const KEY = 'bb_feed';
-  const st = (() => { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') return { fed: o.fed && typeof o.fed === 'object' ? o.fed : {}, th: o.th === 'all' || THEMES[o.th] ? o.th : 'all' }; } catch (e) { /* 忽略 */ } return { fed: {}, th: 'all' }; })();
+  const st = (() => { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') return { fed: o.fed && typeof o.fed === 'object' ? o.fed : {}, category: window.BBTrends.categories[o.category] ? o.category : 'all', kind: ['dog', 'cat'].includes(o.kind) ? o.kind : 'all' }; } catch (e) { /* 忽略 */ } return { fed: {}, category: 'all', kind: 'all' }; })();
+  const categoryOf = c => ({ hide: 'cute', toy: 'play', ball: 'play', name: 'bond', peek: 'bond' }[c.th]);
+  const visible = c => (st.kind === 'all' || c.kind === st.kind) && (st.category === 'all' || categoryOf(c) === st.category);
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 存不進去也不影響觀看 */ } };
   const fed = id => Math.max(0, Math.min(FULL, Math.floor(+st.fed[id]) || 0));
   const face = c => (c.kind === 'cat' ? '🐱' : '🐶');
@@ -49,8 +51,8 @@
   const mood = (c, n) => (n >= FULL ? `${c.who}吃飽了，謝謝你 💛` : n ? `${c.who}：還要還要！（${n}/${FULL}）` : `餵${c.who}一口，就是按讚`);
 
   function cardHTML(c) {
-    const n = fed(c.id), th = THEMES[c.th], hidden = st.th !== 'all' && st.th !== c.th;
-    return `<div class="fv-card" data-id="${c.id}" data-th="${c.th}"${hidden ? ' hidden' : ''}>
+    const n = fed(c.id), th = THEMES[c.th], hidden = !visible(c);
+    return `<div class="fv-card" data-id="${c.id}" data-th="${c.th}" data-kind="${c.kind}" data-category="${categoryOf(c)}"${hidden ? ' hidden' : ''}>
       <div class="fv-media" data-fv="media">
         <video src="${c.src}" poster="${c.poster}" muted loop playsinline preload="none" aria-label="${esc(c.t)}"></video>
         <span class="fv-tag">${th.tag}</span>
@@ -67,13 +69,15 @@
     </div>`;
   }
   function section() {
-    const chips = [['all', '全部']].concat(Object.keys(THEMES).map(k => [k, THEMES[k].tag]));
+    const chips = Object.entries(window.BBTrends.categories);
     return `<div class="fv">
       <div class="fv-hd"><div><div class="h">🎞 毛孩影片</div><div class="sub">看可愛瞬間，餵一口讓牠跳起來接！</div></div><span class="tag lt">示範內容</span></div>
-      <div class="fv-th">${chips.map(([k, l]) => `<button class="${st.th === k ? 'on' : ''}" data-act="feedTheme:${k}" aria-pressed="${st.th === k}">${l}</button>`).join('')}</div>
-      <div class="fv-row" tabindex="0" aria-label="寵物影片，可用左右方向鍵切換">${CLIPS.map(cardHTML).join('')}</div>
-      <div class="fv-nav"><button data-act="feedNav:-1" aria-label="上一支">‹</button><span class="fv-dots"></span><button data-act="feedNav:1" aria-label="下一支">›</button></div>
-      <div class="sub fv-credit">影片為 Mixkit 授權素材，非用戶貼文。餵食是動畫互動，只記錄你餵的 0–5 口，不扣點數、不計入健康趨勢。</div>
+      <div class="trend-filters fv-species" role="group" aria-label="影片物種">${[['all', '全部毛孩'], ['dog', '🐶 狗狗'], ['cat', '🐱 貓咪']].map(([k,l]) => `<button class="${st.kind === k ? 'on' : ''}" data-act="feedKind:${k}" aria-pressed="${st.kind === k}">${l}</button>`).join('')}</div>
+      <div class="fv-th" role="group" aria-label="影片分類">${chips.map(([k, l]) => `<button class="${st.category === k ? 'on' : ''}" data-act="feedTheme:${k}" aria-pressed="${st.category === k}">${l}</button>`).join('')}</div>
+      <div class="fv-row"${CLIPS.some(visible) ? '' : ' hidden'} tabindex="0" aria-label="寵物影片，可用左右方向鍵切換">${CLIPS.map(cardHTML).join('')}</div>
+      <div class="fv-nav"${CLIPS.some(visible) ? '' : ' hidden'}><button data-act="feedNav:-1" aria-label="上一支">‹</button><span class="fv-dots"></span><button data-act="feedNav:1" aria-label="下一支">›</button></div>
+      <div class="sub fv-credit">上方輪播為 Mixkit 授權素材，非用戶貼文。餵食是動畫互動，只記錄你餵的 0–5 口，不扣點數、不計入健康趨勢。</div>
+      <div id="feed-sources">${window.BBTrendUI.socialHTML(st.kind, st.category)}</div>
       <div class="card fv-own"><div class="h">下一支主角，換你家毛孩</div><div class="sub">拍下自己的可愛日常，到回憶冊剪成精華、儲存或分享。分享影片不含健康數值。</div><button class="btn sm" data-act="tab:album">去看我的精華影片</button></div>
     </div>`;
   }
@@ -108,12 +112,15 @@
     p.textContent = ch; p.style.left = (at ? at.x - m.left : m.width / 2) + 'px'; p.style.top = (at ? at.y - m.top : m.height / 2) + 'px';
     p.classList.remove('go'); void p.offsetWidth; p.classList.add('go');
   }
-  function setTheme(k) {
-    if (k !== 'all' && !THEMES[k]) return;
-    st.th = k; keep();
-    document.querySelectorAll('.fv-th button').forEach(b => { const on = b.dataset.act === 'feedTheme:' + k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    document.querySelectorAll('.fv-card').forEach(el => { el.hidden = k !== 'all' && el.dataset.th !== k; });
-    const r = row(); if (r) r.scrollTo({ left: 0, behavior: 'auto' });
+  function setFilter(key, value) {
+    if (key === 'kind' && !['all', 'dog', 'cat'].includes(value)) return;
+    if (key === 'category' && !window.BBTrends.categories[value]) return;
+    st[key] = value; keep();
+    document.querySelectorAll('.fv-th button,.fv-species button').forEach(b => { const on = b.dataset.act === 'feedTheme:' + st.category || b.dataset.act === 'feedKind:' + st.kind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('.fv-card').forEach(el => { const c = clipOf(el.dataset.id); el.hidden = !visible(c); });
+    const r = row(), has = CLIPS.some(visible); if (r) { r.hidden = !has; r.scrollTo({ left: 0, behavior: 'auto' }); }
+    const nav = document.querySelector('.fv-nav'); if (nav) nav.hidden = !has;
+    const sources = document.getElementById('feed-sources'); if (sources) sources.innerHTML = window.BBTrendUI.socialHTML(st.kind, st.category);
     sync();
   }
   // 目前置中的那張卡
@@ -176,12 +183,13 @@
       if (v.dataset.userPaused || v.paused) { delete v.dataset.userPaused; const p = v.play(); if (p) p.catch(() => bb.toast('影片暫時無法播放，請稍後再試')); btn.textContent = '暫停'; btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', '暫停影片'); }
       else { v.dataset.userPaused = '1'; v.pause(); btn.textContent = '播放'; btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', '播放影片'); }
     },
-    feedTheme(k) { setTheme(k); },
+    feedTheme(k) { setFilter('category', k); },
+    feedKind(k) { setFilter('kind', k); },
     feedNav(d) { go(+d < 0 ? -1 : 1); },
     feedShoot(id) {
       const c = clipOf(id); if (!c) return;
       document.querySelectorAll('.fv-card video').forEach(v => v.pause());
-      bb.act.tab('home'); bb.act.ch(THEMES[c.th].ch); bb.act.guide();
+      bb.act.tab('home'); bb.act.trendGuide(({hide:'sniff',toy:'toy',name:'name',ball:'toy',peek:'peek'})[c.th]);
       bb.toast(`換你拍！${THEMES[c.th].tag}`);
     },
   });

@@ -1,0 +1,165 @@
+{
+  "at": "2026-12-15T02:23:57.227Z",
+  "pipeline": "app/real.js BBReal.breath",
+  "results": [
+    {
+      "file": "tests/sleep_test_24.mp4",
+      "reference": 24,
+      "reject": null,
+      "camMove": 0.09,
+      "range": [
+        8,
+        70
+      ],
+      "bpm": 23.986083977414935,
+      "confidence": 1,
+      "src": "像素起伏",
+      "seconds": 60,
+      "cands": [
+        {
+          "src": "像素起伏",
+          "bpm": 23.986083977414935,
+          "confidence": 1
+        },
+        {
+          "src": "垂直位移",
+          "bpm": 24.01001828001603,
+          "confidence": 1
+        },
+        {
+          "src": "亮度變化",
+          "bpm": 24.023990381585065,
+          "confidence": 0.99
+        }
+      ],
+      "roi": {
+        "x": 0.2,
+        "y": 0.33,
+        "w": 0.55,
+        "h": 0.38
+      },
+      "accepted": true,
+      "clinicalValidation": false
+    },
+    {
+      "file": "tests/sleep_test_36.mp4",
+      "reference": 36,
+      "reject": null,
+      "camMove": 0.13,
+      "range": [
+        8,
+        70
+      ],
+      "bpm": 36.00725226087725,
+      "confidence": 0.9826744306974149,
+      "src": "像素起伏",
+      "seconds": 60,
+      "cands": [
+        {
+          "src": "像素起伏",
+          "bpm": 36.00725226087725,
+          "confidence": 0.98
+        },
+        {
+          "src": "亮度變化",
+          "bpm": 36.015905673800795,
+          "confidence": 0.97
+        },
+        {
+          "src": "垂直位移",
+          "bpm": 35.99966410295694,
+          "confidence": 0.96
+        }
+      ],
+      "roi": {
+        "x": 0.2,
+        "y": 0.33,
+        "w": 0.55,
+        "h": 0.38
+      },
+      "accepted": true,
+      "clinicalValidation": false
+    },
+    {
+      "file": "tests/cat_accelerated_4x.mp4",
+      "reference": null,
+      "reject": "moving",
+      "camMove": 1.81,
+      "range": [
+        8,
+        70
+      ],
+      "bpm": 11.931785150261707,
+      "confidence": 0.3,
+      "src": "亮度變化",
+      "seconds": 60,
+      "cands": [
+        {
+          "src": "亮度變化",
+          "bpm": 11.931785150261707,
+          "confidence": 0.3
+        },
+        {
+          "src": "像素起伏",
+          "bpm": 11.930527151368423,
+          "confidence": 1
+        },
+        {
+          "src": "垂直位移",
+          "bpm": 11.92048023133088,
+          "confidence": 0.99
+        }
+      ],
+      "roi": {
+        "x": 0.1,
+        "y": 0.24,
+        "w": 0.3,
+        "h": 0.4
+      },
+      "accepted": false,
+      "clinicalValidation": false
+    },
+    {
+      "file": "cat_sleep_01.mp4",
+      "reference": null,
+      "reject": "short",
+      "camMove": 0.91,
+      "range": [
+        8,
+        70
+      ],
+      "bpm": 13.094071882799255,
+      "confidence": 0.2909563117681239,
+      "src": "像素起伏",
+      "seconds": 20.1,
+      "cands": [
+        {
+          "src": "像素起伏",
+          "bpm": 13.094071882799255,
+          "confidence": 0.29
+        },
+        {
+          "src": "垂直位移",
+          "bpm": 8.413217685056294,
+          "confidence": 0.19
+        },
+        {
+          "src": "亮度變化",
+          "bpm": null,
+          "confidence": 0
+        }
+      ],
+      "roi": {
+        "x": 0.1,
+        "y": 0.24,
+        "w": 0.3,
+        "h": 0.4
+      },
+      "accepted": false,
+      "clinicalValidation": false
+    }
+  ],
+  "threshold": 30,
+  "minimumSeconds": 30,
+  "notes": "Known-rate controls are synthetic pixel displacement, not clinical subjects. Accelerated cat has no manual respiratory ground truth. Fixed ROIs selected before testing; all results retained."
+}

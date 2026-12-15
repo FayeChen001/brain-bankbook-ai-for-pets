@@ -233,7 +233,7 @@
     return { start: +bs.toFixed(2), len };
   };
 
-  R.BTH = { minSec: 20, move: 1.2 };
+  R.BTH = { minSec: 30, recommendedSec: 60, move: 1.2 };
   // ── 睡眠呼吸：框選區域的像素起伏 → 自相關 ──────────
   R.breath = async (v, roi, onProgress, abort) => {
     const fps = 10, dur = Math.min(v.duration, 60);
@@ -252,7 +252,7 @@
     const sig = M.chestSignals(frames, gw, gh), px = M.pixelSignal(frames, gw, gh, fps);
     const cands = [{ ...M.estimateRate(sig.bright, fps), src: '亮度變化', s: sig.bright }, { ...M.estimateRate(sig.shift, fps), src: '垂直位移', s: sig.shift }, { ...M.estimateRate(px, fps), src: '像素起伏', s: Array.from(px) }];
     const best = cands.sort((x, y) => y.confidence - x.confidence)[0], camMove = +median(mv).toFixed(2);
-    // 至少要 20 秒（看得到三次以上完整呼吸），而且鏡頭不能動，否則寧可不給數字
+    // 至少要 30 秒，建議 60 秒（低速呼吸也有足夠週期），而且鏡頭不能動，否則寧可不給數字
     // 估計值貼在演算法上下限（edge）時也一樣：那多半是撞到邊界，不是呼吸
     const reject = dur < R.BTH.minSec ? 'short' : camMove > R.BTH.move ? 'moving' : best.edge ? 'edge' : null; if (reject) best.confidence = Math.min(best.confidence, 0.3);
     return { reject, camMove, range: [best.minBpm || 8, best.maxBpm || 70], bpm: best.bpm, confidence: best.confidence, src: best.src, signal: Array.from(best.s), seconds: +dur.toFixed(1), cands: cands.map(c => ({ src: c.src, bpm: c.bpm, confidence: +c.confidence.toFixed(2) })) };
@@ -357,7 +357,7 @@
   };
   // 自動剪輯的時機：累積 REEL_N 支新影片，或距離最早那支已滿 REEL_DAYS 天
   R.reelDue = items => {
-    const clips = items.filter(i => i.kind === 'clip' && !i.reeled);
+    const clips = items.filter(i => (i.kind === 'clip' || i.kind === 'moment') && !i.reeled);
     if (!clips.length) return { due: false, clips, need: M.REEL_N, days: M.REEL_DAYS, why: null };
     // days＝還要幾天才滿 REEL_DAYS。時鐘被往回調（影片的日期在未來）時當成 0 天前，倒數不會超過 REEL_DAYS
     const oldest = Math.min(...clips.map(c => +new Date(c.at))), days = Math.max(0, Math.floor((Date.now() - oldest) / 86400000));

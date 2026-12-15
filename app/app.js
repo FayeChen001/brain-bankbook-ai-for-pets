@@ -415,8 +415,24 @@
   const hd = () => `<div class="hd"><div class="logo" data-act="settings" aria-label="設定">${paw(22)} 腦力存摺<span class="gear">⚙︎</span></div><div class="pts" data-act="tab:points">🦴 ${S.points}</div></div>`;
   const PART_FAIL = '已存進回憶冊，但點數沒有記上（裝置空間可能不足）'; // 影片／日記／照片存好了，但點數那一步沒寫進去
   function toast(msg, ms) { if (msg !== SAVE_FAIL && msg !== PART_FAIL && Date.now() - failAt < 1500) return; /* 剛提示過儲存失敗：不要被後面的「成功」訊息蓋掉 */ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms || 2300); }
-  function sheet(html) { const s = $('#sheet'); s.innerHTML = `<div class="sh">${html}</div>`; s.hidden = false; }
-  function closeSheet() { const s = $('#sheet'); s.hidden = true; s.innerHTML = ''; }
+  let sheetOpener = null;
+  function sheet(html) {
+    const s = $('#sheet'), active = document.activeElement, action = s.contains(active) && active.dataset.act;
+    if (s.hidden) sheetOpener = active;
+    s.innerHTML = `<div class="sh" role="dialog" aria-modal="true" aria-label="選單" tabindex="-1">${html}</div>`; s.hidden = false;
+    queueMicrotask(() => { if (s.hidden) return; const same = action && [...s.querySelectorAll('[data-act]')].find(e => e.dataset.act === action); (same || s.querySelector('button,a[href],input:not([hidden]),[tabindex="0"]') || s.firstElementChild).focus(); });
+  }
+  function closeSheet() { const s = $('#sheet'), wasOpen = !s.hidden; s.hidden = true; s.innerHTML = ''; if (wasOpen) { const e = sheetOpener && sheetOpener !== document.body && sheetOpener.isConnected && sheetOpener.getClientRects().length ? sheetOpener : $('#tab button.on'); if (e) e.focus(); sheetOpener = null; } }
+  document.addEventListener('keydown', e => {
+    const s = $('#sheet'); if (s.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    const nodes = [...s.querySelectorAll('button,a[href],input:not([type="hidden"]),select,textarea,summary,iframe,[tabindex="0"]')].filter(x => !x.disabled && x.getClientRects().length);
+    if (!nodes.length) { e.preventDefault(); s.firstElementChild.focus(); return; }
+    const first = nodes[0], last = nodes[nodes.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !s.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !s.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  });
   // 趨勢圖：0 筆時回傳空狀態，1 筆時只畫一個點
   // sh：要畫底色的偏離（預設用 d）：每一段偏離各塗自己的範圍；目前還在持續的那一段塗到最右邊。o.int＝縱軸是次數（不寫小數）
   function chart(vals, dates, d, color = '#FF9A3D', g, sh) {
@@ -462,14 +478,16 @@
     const task = (key, e, name, pts, inner, again) => `<div class="li"><span>${e} ${name}</span>${doneToday(key) ? `<span class="done">✓ 今天完成</span>${again ? inner('再一次', 'go again') : ''}` : inner(`🦴 +${pts}`, 'go')}</div>`;
     const go = act => (t, cls) => `<span class="${cls}" data-act="${act}">${t}</span>`;
     const tasks = demo
-      ? task('bowl', '📷', '拍飯碗', 5, go('photo:bowl')) + task('poop', '💩', '便便打卡', 5, go('photo:poop')) + task('sleep', '😴', '錄 30 秒睡覺', 10, go('sleep'))
-      : task('sleep', '😴', '錄 30 秒睡覺（量呼吸）', 10, go('sleep'), true) + task('note', '✍️', '寫一句今天的日記', 3, go('note'), true) + task('photo', '📷', '加一張照片', 5, (t, cls) => `<label class="${cls}"><input type="file" accept="image/*" hidden data-file="photo">${t}</label>`, true);
+      ? task('bowl', '📷', '拍飯碗', 5, go('photo:bowl')) + task('poop', '💩', '便便打卡', 5, go('photo:poop')) + task('sleep', '😴', '錄 1 分鐘睡覺', 10, go('sleep'))
+      : task('sleep', '😴', '錄 1 分鐘睡覺（量呼吸）', 10, go('sleep'), true) + task('note', '✍️', '寫一句今天的日記', 3, go('note'), true) + task('photo', '📷', '加一張照片', 5, (t, cls) => `<label class="${cls}"><input type="file" accept="image/*" hidden data-file="photo">${t}</label>`, true);
     return `${hd()}
-    <div class="hero ears"><span class="tag" id="herotag">${own ? '加碼挑戰' : doneC ? '本週已完成 ✓' : rested ? '本週已請假' : '本週挑戰'}・第 ${a.weekNo} 週</span><h3>${c.name}</h3><p>${c.short}</p>
+    ${window.BBTrendUI ? window.BBTrendUI.home() : ''}
+    <details class="baseline-track"><summary>固定健康追蹤・藏零食與加碼量測</summary><div class="sub">每週娛樂題目會更換；固定追蹤須維持相同拍法，才能和自己的舊紀錄比較。</div>
+<div class="hero ears"><span class="tag" id="herotag">${own ? '加碼挑戰' : doneC ? '本週已完成 ✓' : rested ? '本週已請假' : '本週挑戰'}・第 ${a.weekNo} 週</span><h3>${c.name}</h3><p>${c.short}</p>
       <div class="hb">${own ? '想玩再玩！' : doneC ? '這週玩過了！' : rested ? '這週先休息' : rej.length ? '再試一次？' : '今天玩這個！'}</div><div class="masc">${face(104, 'happy')}</div>
       <button class="btn" data-act="guide" id="herobtn">${paw(16, 'currentColor')} ${doneC ? again : rej.length ? '再拍一次' : '開始挑戰'}</button>
       <div class="sub center" id="heronote" style="margin-top:8px;color:var(--ink)"${own ? ` data-act="ch:${CORE}"` : ''}>${own ? `加碼挑戰不算進趨勢。<u>回到本週挑戰：${C[CORE].chip}</u>` : heroNote}</div></div>
-    <div class="chips">${Object.keys(C).map(x => `<div class="chip ${x === S.ch ? 'on' : ''}" data-act="ch:${x}">${x === CORE ? '' : '<em>加碼</em>'}<i>${C[x].emoji}</i>${C[x].chip}</div>`).join('')}</div>
+    <div class="chips">${Object.keys(C).map(x => `<div class="chip ${x === S.ch ? 'on' : ''}" data-act="ch:${x}">${x === CORE ? '' : '<em>加碼</em>'}<i>${C[x].emoji}</i>${C[x].chip}</div>`).join('')}</div></details>
     <div class="card"><div class="h">可愛值得分享，變化值得留下</div><div class="sub">把${nm}的日常剪成精華，留住每一次小成就。健康數值只留在存摺與報告，分享影片不附上。</div><button class="btn sm ghost" data-act="tab:album">看看我的精華與回憶</button></div>
     <div class="card" id="care-progress"><div class="h">${care.needsVet ? '有變化，看看觀察報告' : care.watch.length ? '最近有幾次不太一樣' : '照護紀錄進度'}${demo ? '<small class="demo-tag">示範資料</small>' : ''}</div><div class="sub">${care.needsVet ? '有紀錄需要進一步評估，可把報告帶給獸醫討論。<br>' : care.watch.length ? '有指標正在留意中，請到存摺查看日期與變化。<br>' : ''}${a.ready ? '已建立自己的藏零食基準，持續記錄才能比較變化。' : `有效藏零食紀錄 ${a.lat.length} / ${BASE_N} 次；藏零食基準建立前，無法判定這項表現是否持續偏離。`}<br>追蹤的是已存下的挑戰表現與睡眠呼吸，並非全天候監控。觀察到的其他變化可補進日記或小聊聊。</div><div class="two"><button class="btn sm" data-act="tab:${care.needsVet ? 'report' : 'bank'}">${care.needsVet ? '看觀察報告' : '看趨勢與變化'}</button><button class="btn sm ghost" data-act="tab:quiz">補充日常觀察</button></div></div>
     <div class="card"><div class="h">已經集到 ${k.on} 個肉球 ${k.on ? '🔥' : '🐾'}</div><div class="sub">${demo ? '每完成一次挑戰蓋一個。' : '每個挑戰每天第一支存下的影片蓋一個。'}集滿 ${STAMP_N} 個，就替浪浪捐 1 公斤飼料（示範：合作對象洽談中）。${k.cards ? `已集滿 ${k.cards} 張、捐出 ${k.donated} 公斤。` : ''}</div>

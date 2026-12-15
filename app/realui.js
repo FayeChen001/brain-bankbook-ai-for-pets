@@ -19,7 +19,7 @@
   // 讀出來的紀錄先整理過：缺欄位或壞掉的那幾筆不能讓回憶冊、存摺、報告整頁壞掉
   // 每個存下來的數字都要是有限、而且在合理範圍內的數；不是的話變成 null（畫面寫「—」），不讓 NaN、Infinity、負數出現在存摺、圖表和報告
   const rng = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
-  const KINDS = ['clip', 'breath', 'reel', 'note', 'photo'];
+  const KINDS = ['clip', 'breath', 'reel', 'note', 'photo', 'moment'];
   const tidy = i => { if (!i || typeof i !== 'object' || typeof i.id !== 'string' || !KINDS.includes(i.kind)) return null;
     // 時間：只收有限的數字、或解析得出日期的字串；2020 年以前（例如 null 變成的 1970）一律當成壞掉的紀錄
     const at = typeof i.at === 'number' || typeof i.at === 'string' ? new Date(i.at) : null, yr = at && Number.isFinite(+at) ? at.getFullYear() : 0;
@@ -33,6 +33,7 @@
       if (m.efficiency != null) m.efficiency = rng(m.efficiency, 0, 1); if (m.coverage != null) m.coverage = rng(m.coverage, 0, 1);
       m.pauses = Math.round(rng(m.pauses, 0, 999) || 0); m.samples = Math.round(rng(m.samples, 0, 1e6) || 0); m.ok = m.ok === true && m.arrival != null;
       i.release = rng(i.release, 0, 3600) || 0; i.track = i.track.filter(p => p && [p.t, p.x, p.y].every(Number.isFinite)); i.marks = i.marks.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y)); }
+    if (i.kind === 'moment' && !R.srcOf(i)) return null;
     if (i.kind === 'breath') { i.bpm = rng(i.bpm, 5, 120); if (i.bpm == null) return null; if (i.confidence != null) i.confidence = rng(i.confidence, 0, 1); if (i.seconds != null) i.seconds = rng(i.seconds, 0, 3600); }
     if (i.kind === 'photo' && !(typeof i.thumb === 'string' && i.thumb)) return null;
     if (i.kind === 'reel' && !R.srcOf(i)) return null; // 沒有可以播放的檔案的精華：不列出來（不然回憶分頁會整頁壞掉）
@@ -62,7 +63,7 @@
   const reelMeta = r => [dl(r.at), r.clips ? `${r.clips} 個片段` : '', r.dur ? `${r.dur} 秒` : ''].filter(Boolean).join('・');
 
   // 離開真實影片流程（返回、切換分頁、切換示範資料或毛孩種類）：中止分析、放掉影片
-  const FLOW = new Set(['rmark', 'rrun', 'rres', 'rview', 'rsleep']);
+  const FLOW = new Set(['rmark', 'rrun', 'rres', 'rview', 'rsleep', 'rmoment']);
   let openTok = 0, opening = false; // 正在開啟的影片；編號過期就不會再跳出畫面
   function drop() { runTok++; if (live && live.v) { try { live.v.pause(); } catch (e) { /* 忽略 */ } } live = null; }
   bb.sync = o => {
@@ -78,16 +79,16 @@
     const sleep = kind === 'sleep';
     if (samplesNet) { loadSamples().then(() => { if (!samplesNet && samples.length && $('#netnote')) pickSheet(kind); }); }
     const netNote = samplesNet ? '<div class="sub" id="netnote" style="margin:6px 0 8px">網路連不上，範例影片的清單還沒下載過。你還是可以用自己的影片。</div>' : '';
-    // 睡覺影片：不到 BTH.minSec 秒的範例一定量不出來，不列在這裡；唯一量得出數字的 cat_sleep_01 排最前面（不分貓狗）
+    // 睡覺影片：不到 BTH.minSec 秒的範例一定量不出來，不列在這裡；合成加速片只作測試，不能存進健康紀錄
     const list = samples.filter(s => (sleep ? s.scenario === 'D' && (s.duration_s || 0) >= R.BTH.minSec : s.scenario !== 'D'));
     const same = list.filter(s => s.species === sp), other = list.filter(s => s.species !== sp);
-    const row = s => `<div class="sitem" data-act="rsample:${kind}:${esc(s.file)}"><img src="videos/${esc(s.thumb)}" alt=""><div><b>${s.hard_zh ? `<span class="pill w">${esc(s.hard_zh)}</span> ` : ''}${esc(s.notes_zh || s.title)}</b><small>${s.duration_s ? Math.round(s.duration_s) + ' 秒・' : ''}${esc(s.author || '')}・${esc(s.license || '')}</small></div></div>`;
-    if (sleep) { const best = 'cat_sleep_01.mp4', ord = list.slice().sort((a, b) => (b.file === best) - (a.file === best));
+    const row = s => `<div class="sitem" data-act="rsample:${kind}:${esc(s.file)}"><img src="videos/${esc(s.thumb)}" alt=""><div><b>${s.synthetic ? '<span class="pill w">合成／改速測試</span> ' : ''}${s.hard_zh ? `<span class="pill w">${esc(s.hard_zh)}</span> ` : ''}${esc(s.notes_zh || s.title)}</b><small>${s.duration_s ? Math.round(s.duration_s) + ' 秒・' : ''}${esc(s.author || '')}・${esc(s.license || '')}</small></div></div>`;
+    if (sleep) { const best = 'sleep_test_36.mp4', ord = list.slice().sort((a, b) => (b.file === best) - (a.file === best));
       return bb.sheet(`<div class="h">選一支睡覺影片</div>
         <label class="btn"><input type="file" accept="video/*" hidden data-file="sleep">🎥 拍攝，或從相簿選影片</label>
-        <div class="sub" style="margin:4px 0 8px">影片只在這支裝置上分析，不會上傳。手機固定不動、從側面拍、至少 30 秒，量出來的機會最高。</div>
+        <div class="sub" style="margin:4px 0 8px">影片只在這支裝置上分析，不會上傳。手機固定不動、從側面拍、建議錄滿 60 秒、至少 30 秒；一次胸腹起伏是一口呼吸。</div>
         ${ord.length ? `<div class="sec" style="margin-top:4px">或用公開授權的範例影片</div>
-          <div class="bub" id="sleepnote" style="margin-bottom:8px;font-size:12px">公開的睡覺影片大多不符合拍攝條件（手機固定、側面、30 秒以上），量不出數字是正常的：App 寧可不給數字。<b style="display:inline;font-size:12px">真正的測試是你自己拍的影片。</b></div>
+          <div class="bub" id="sleepnote" style="margin-bottom:8px;font-size:12px">公開的睡覺影片大多不符合拍攝條件（手機固定、側面、60 秒最佳），量不出數字是正常的：App 寧可不給數字。<b style="display:inline;font-size:12px">真正的測試是你自己拍的影片。</b></div>
           <div class="slist">${ord.map(row).join('')}</div>` : ''}
         ${netNote}<button class="btn ghost sm" data-act="closeSheet">取消</button>`); }
     bb.sheet(`<div class="h">${kind === 'sleep' ? '選一支睡覺影片' : '選一支影片來分析'}</div>
@@ -114,13 +115,16 @@
         if (gt && gt.target_xy) { live.marks = [{ x: gt.target_xy[0], y: gt.target_xy[1] }]; live.prefilled = true; }
         if (gt && gt.start_s != null) live.release = Math.max(0, +(gt.start_s - 0.4).toFixed(1));
         bb.setOv({ type: 'rmark' });
-      } else { live.roi = null; bb.setOv({ type: 'rsleep' }); }
+      } else if (kind === 'moment') { live.trendId = meta.trendId; live.caption = ''; bb.setOv({ type: 'rmoment' });
+      } else { live.roi = gt && gt.roi ? { ...gt.roi } : null; bb.setOv({ type: 'rsleep' }); }
     } catch (e) { if (tok !== openTok) return; opening = false; bb.setOv(null); bb.toast(e.message || '這支影片無法讀取'); }
   }
   document.addEventListener('change', e => {
     const k = e.target && e.target.dataset && e.target.dataset.file; if (!k) return;
     const f = e.target.files && e.target.files[0]; if (!f) return;
     if (k === 'photo') { addPhoto(f).catch(() => bb.toast(SAVE_FAIL)); return; }
+    if (k.startsWith('trend:')) { const id = k.slice(6); if (!window.BBTrends.trends.some(t => t.id === id && t.id !== 'sleep' && t.species.includes(U().pet.kind))) return; if (f.size > 150 * 1024 * 1024) return bb.toast('影片請小於 150 MB'); begin('moment', { url: URL.createObjectURL(f), blob: f }, { trendId: id }); return; }
+    if (k !== 'ch' && k !== 'sleep') return;
     begin(k === 'sleep' ? 'sleep' : 'ch', { url: URL.createObjectURL(f), blob: f });
   });
 
@@ -237,33 +241,47 @@
       ${it.credit ? `<div class="sub center">範例影片：${esc(it.credit)}</div>` : ''}<button class="btn ghost sm" data-act="rdel:${esc(it.id)}">從回憶冊刪除</button></div>`; };
   bb.after.rview = () => { if (live && live.a) overlayLoop(live); };
 
+  // 娛樂趨勢影片：只進回憶與精華，不送入行為指標／個體基準。
+  bb.ov.rmoment = () => {
+    const t = window.BBTrends.trends.find(t => t.id === live.trendId), it = live.saved;
+    return `<div class="ov"><button class="back" data-act="rquit">‹ 返回</button><span class="tag lt">${it ? '我的回憶' : '可愛紀錄・不評健康'}</span><div class="ovt">${esc(t ? t.title : '毛孩的日常')}</div><div id="rmoment-video"></div><p class="sub">這支影片不計算反應時間或失智風險，只收進回憶冊與精華。</p>${it ? `<div class="h" style="margin-top:12px">${esc(it.caption || '')}</div><button class="btn" data-act="momentShare:${esc(it.id)}">分享這支影片</button><button class="btn ghost sm" data-act="rdel:${esc(it.id)}">從回憶冊刪除</button>` : '<label for="moment-cap" class="sub">幫這個瞬間寫一句話</label><input class="field" id="moment-cap" maxlength="24" placeholder="今天也被你可愛到"><button class="btn" data-act="momentSave">存進回憶冊</button><div class="trend-status" role="status" id="moment-status"></div>'}</div>`;
+  };
+  bb.after.rmoment = () => { mount('#rmoment-video', true); if (live) live.v.classList.add('trend-video'); };
+
   // 睡眠呼吸（真實影片）
-  bb.ov.rsleep = () => `<div class="ov"><button class="back" data-act="rquit">‹ 返回</button><span class="tag lt">真實影片分析</span><div class="ovt">😴 睡眠呼吸</div>
+  bb.ov.rsleep = () => `<div class="ov"><button class="back" data-act="rquit">‹ 返回</button><span class="tag lt">${live.meta && live.meta.synthetic ? '合成／改速測試・不存健康紀錄' : '真實影片分析'}</span><div class="ovt">😴 睡眠呼吸</div>
     <div class="sub" style="margin-bottom:10px">在畫面上拖曳，框出胸口或肚子起伏最明顯的地方。這個量測方法的<b>${UNVER}</b>，數字只供參考。</div>
     <div class="rwrap" id="rwrap" style="touch-action:none"><div id="rroi" class="rroi" hidden></div></div>
+    <details class="roi-controls"><summary>用鍵盤調整量測範圍</summary><p class="sub">用方向鍵調整滑桿，把框對準胸腹；也可直接在影片上拖曳。</p>${[['x','左側',0,95],['y','上方',0,95],['w','寬度',5,100],['h','高度',5,100]].map(([k,l,min,max]) => `<label>${l}<input type="range" data-roi="${k}" min="${min}" max="${max}" value="${Math.round((live.roi || {x:.2,y:.25,w:.6,h:.5})[k]*100)}"><output data-roi-out="${k}">${Math.round((live.roi || {x:.2,y:.25,w:.6,h:.5})[k]*100)}%</output></label>`).join('')}<button class="btn ghost sm" data-act="rroiApply">套用上方量測框</button></details>
     <div id="rsout"><button class="btn" data-act="rbreath">開始量測</button></div>
     ${live.meta ? `<div class="sub center">範例影片：${esc(live.meta.author || '')}，${esc(live.meta.license || '')}</div>` : ''}</div>`;
   bb.after.rsleep = () => {
-    mount('#rwrap'); const w = $('#rwrap'), box = $('#rroi'); live.v.pause(); R.seek(live.v, Math.min(1, live.v.duration / 2));
+    mount('#rwrap'); const w = $('#rwrap'), box = $('#rroi'); w.style.maxWidth = (340 * live.v.videoWidth / live.v.videoHeight + 6) + 'px'; w.style.marginInline = 'auto'; live.v.pause(); R.seek(live.v, Math.min(1, live.v.duration / 2));
     const show = r => { if (!r) { box.hidden = true; return; } box.hidden = false; box.style.cssText = `left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%`; };
     show(live.roi); let st = null;
+    const controls = () => { if (!live || !live.roi) return; document.querySelectorAll('[data-roi]').forEach(e => { e.value = Math.round(live.roi[e.dataset.roi] * 100); const o = document.querySelector('[data-roi-out="' + e.dataset.roi + '"]'); if (o) o.textContent = e.value + '%'; }); };
+    document.querySelectorAll('[data-roi]').forEach(input => input.addEventListener('input', () => {
+      if (!live || live.measuring) return; const r = { x: .2, y: .25, w: .6, h: .5 };
+      document.querySelectorAll('[data-roi]').forEach(e => { r[e.dataset.roi] = +e.value / 100; });
+      r.x = Math.min(r.x, 1 - r.w); r.y = Math.min(r.y, 1 - r.h); live.roi = r; show(r); controls();
+    }));
     const pos = e => { const b = live.v.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), y: Math.min(1, Math.max(0, (e.clientY - b.top) / b.height)) }; };
     w.addEventListener('pointerdown', e => { if (!live || live.measuring) return; st = pos(e); live.roi = null; try { w.setPointerCapture(e.pointerId); } catch (x) { /* 忽略 */ } });
     w.addEventListener('pointermove', e => { if (!st || !live) return; const p = pos(e); show({ x: Math.min(p.x, st.x), y: Math.min(p.y, st.y), w: Math.abs(p.x - st.x), h: Math.abs(p.y - st.y) }); live.drag = { x: Math.min(p.x, st.x), y: Math.min(p.y, st.y), w: Math.abs(p.x - st.x), h: Math.abs(p.y - st.y) }; });
-    w.addEventListener('pointerup', () => { if (!live) return; if (live.drag && live.drag.w > 0.04 && live.drag.h > 0.04) live.roi = live.drag; st = null; live.drag = null; show(live.roi); });
+    w.addEventListener('pointerup', () => { if (!live) return; if (live.drag && live.drag.w > 0.04 && live.drag.h > 0.04) live.roi = live.drag; st = null; live.drag = null; show(live.roi); controls(); });
   };
 
   // ── 回憶冊 ──
   function vAlbum() {
-    const u = U(), nm = bb.pname(), cl = clips(), reels = items.filter(i => i.kind === 'reel'), due = R.reelDue(items), shown = items.filter(i => i.kind !== 'reel' && i.kind !== 'breath');
+    const u = U(), nm = bb.pname(), cl = clips(), moments = items.filter(i => i.kind === 'moment'), reels = items.filter(i => i.kind === 'reel'), due = R.reelDue(items), shown = items.filter(i => i.kind !== 'reel' && i.kind !== 'breath');
     const first = items.length ? Math.min(...items.map(i => +new Date(i.at))) : null, days = first == null ? 0 : Math.max(1, Math.ceil((Date.now() - first) / 86400000));
     const ms = [];
     if (cl.length >= 1) ms.push('🎬 第一支挑戰影片'); if (cl.filter(c => !c.q.bad).length >= 3) ms.push('🏅 三次有效紀錄'); /* 里程碑自己的門檻，和自動剪輯的 REEL_N 無關 */ if (reels.length) ms.push('🎞 第一支精華'); if (items.some(i => i.kind === 'note')) ms.push('✍️ 第一篇日記'); if (new Set(cl.map(c => c.ch)).size >= 3) ms.push('🧩 玩過三種挑戰');
     const groups = {}; shown.forEach(i => { const d = new Date(i.at), k = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月`; (groups[k] = groups[k] || []).push(i); });
     const cell = i => i.kind === 'note' ? `<div class="anote" data-act="ndel:${esc(i.id)}"><small>${dl(i.at)}</small>${esc(i.text)}</div>`
-      : `<div class="ath" data-act="${i.kind === 'clip' ? 'rview' : 'pview'}:${esc(i.id)}"><img src="${esc(i.thumb)}" alt=""><span>${dl(i.at)}${i.kind === 'clip' ? '・' + CHN(i.ch) : ''}</span>${i.kind === 'clip' && i.q.bad ? '<em>花絮</em>' : ''}</div>`;
+      : `<div class="ath" data-act="${i.kind === 'clip' ? 'rview' : i.kind === 'moment' ? 'momentView' : 'pview'}:${esc(i.id)}"><img src="${esc(i.thumb)}" alt=""><span>${dl(i.at)}${i.kind === 'clip' ? '・' + CHN(i.ch) : i.kind === 'moment' ? '・可愛紀錄' : ''}</span>${i.kind === 'clip' && i.q.bad ? '<em>花絮</em>' : ''}</div>`;
     return `${bb.hd()}
-    <div class="hero"><span class="tag">回憶冊</span><h3>${nm}的每一天</h3><p>${cl.length} 支影片・${reels.length} 支精華・${items.filter(i => i.kind === 'photo').length} 張照片<br>${days ? `一起記錄了 ${days} 天` : '還沒有紀錄，從第一支影片開始吧'}</p><div class="masc">${bb.face(92, 'wink')}</div></div>
+    <div class="hero"><span class="tag">回憶冊</span><h3>${nm}的每一天</h3><p>${cl.length + moments.length} 支影片・${reels.length} 支精華・${items.filter(i => i.kind === 'photo').length} 張照片<br>${days ? `一起記錄了 ${days} 天` : '還沒有紀錄，從第一支影片開始吧'}</p><div class="masc">${bb.face(92, 'wink')}</div></div>
     ${bb.mode() === 'demo' ? `<div class="sub" style="margin:-4px 4px 12px">回憶冊裡永遠是你自己存下來的影片、照片和日記，不含示範資料。</div>` : ''}
     <div class="card"><div class="h">🎞 自動精華短影音</div>
       <div class="sub" id="reelrule">${due.due ? `有 ${due.clips.length} 支新影片可以剪成短影音了，按下面的按鈕開始${autoOK() ? '；下次點開「回憶」分頁時也會自動開始' : '（今天的自動剪輯已經跑過或被取消，不會再自動開始）'}。`
@@ -464,6 +482,35 @@
     rgo() { if (!live) return; if (!live.marks.length) return bb.toast(`請先在畫面上點一下${CH(live.ch).marks[0]}`); if (live.running) return; bb.setOv({ type: 'rrun' }); },
     rhat(i) { if (!live) return; live.hat = +i; live.caption = ($('#rcap') || {}).value || live.caption; bb.setOv({ type: bb.getOv().type, id: bb.getOv().id }); },
     rai() { if (!live) return; live.ai = !live.ai; if ($('#rcap')) live.caption = $('#rcap').value; bb.setOv({ type: bb.getOv().type, id: bb.getOv().id }); },
+    trendPick(id) {
+      const t = window.BBTrends.trends.find(t => t.id === id && t.id !== 'sleep'); if (!t || !t.species.includes(U().pet.kind)) return;
+      bb.sheet(`<div class="h">拍下${esc(t.title)}</div><label class="btn"><input type="file" accept="video/*" capture="environment" hidden data-file="trend:${t.id}">🎥 開相機拍攝</label><label class="btn ghost"><input type="file" accept="video/*" hidden data-file="trend:${t.id}">從相簿選擇</label><p class="sub">建議 ${t.seconds} 秒、小於 150 MB。影片只存在這支裝置，存檔後才算完成；不影響健康趨勢。</p><button class="btn ghost sm" data-act="closeSheet">取消</button>`);
+    },
+    async momentSave() {
+      const my = live; if (!my || my.kind !== 'moment' || my.saved || my.saving) return;
+      my.saving = true; const btn = document.querySelector('[data-act="momentSave"]'); if (btn) btn.disabled = true;
+      const status = $('#moment-status'); if (status) status.textContent = '正在儲存影片…';
+      try {
+        const t = window.BBTrends.trends.find(t => t.id === my.trendId), caption = (($('#moment-cap') || {}).value || '').trim().slice(0, 24) || t.title;
+        const thumb = await R.thumb(my.v, Math.min(1, my.v.duration / 2));
+        if (live !== my) return;
+        const it = { id: R.uid(), kind: 'moment', at: new Date().toISOString(), trendId: my.trendId, caption, thumb, dateLabel: dl(new Date()), duration: my.v.duration, blob: my.src.blob };
+        if (!(await put(it))) { my.saving = false; if (btn) btn.disabled = false; if (status) status.textContent = '沒有存成功，可以再試一次。'; return; }
+        drop(); await reload(); U().tab = 'album'; bb.save(true); bb.setOv(null); bb.toast('可愛瞬間存好了，可加入精華 🎞');
+      } catch (e) { my.saving = false; if (btn) btn.disabled = false; if (status) status.textContent = '儲存失敗，請再試一次。'; bb.toast(SAVE_FAIL); }
+    },
+    async momentView(id) {
+      const it = items.find(i => i.id === id && i.kind === 'moment'); if (!it) return bb.toast('找不到這支影片');
+      const tok = loading();
+      try { const v = await R.openVideo(R.srcOf(it)); if (tok !== openTok) return; opening = false; drop(); live = { kind: 'moment', v, trendId: it.trendId, saved: it }; bb.setOv({ type: 'rmoment' }); }
+      catch (e) { if (tok !== openTok) return; opening = false; bb.setOv(null); bb.toast('影片暫時無法讀取'); }
+    },
+    async momentShare(id) {
+      const it = items.find(i => i.id === id && i.kind === 'moment'); if (!it || !(it.blob instanceof Blob)) return bb.toast('找不到影片檔案');
+      const ext = /mp4/.test(it.blob.type) ? 'mp4' : /quicktime/.test(it.blob.type) ? 'mov' : 'webm';
+      try { const result = await R.share(it.blob, `${U().pet.name}-日常.${ext}`, it.caption + ' #腦力存摺'); if (result !== 'cancel') bb.toast(result === 'shared' ? '已分享可愛瞬間' : '已下載影片，可以分享給朋友'); }
+      catch (e) { bb.toast('分享失敗，請再試一次'); }
+    },
     async rsave() {
       const my = live; if (!my || !my.a || my.saving || my.q.bad === 'short') return;
       my.saving = true;
@@ -498,7 +545,7 @@
         <button class="btn danger" data-act="rdelGo:${esc(id)}">確定刪除</button><button class="btn ghost sm" data-act="closeSheet">取消</button>`); },
     async rdelGo(id) {
       const gone = items.find(i => i.id === id); bb.closeSheet(); if (!gone) return;
-      if (gone.kind === 'reel') for (const k of items) if (k.kind === 'clip' && k.reeled && (!gone.clipIds || gone.clipIds.includes(k.id))) { k.reeled = false; await put(k); } /* 刪掉精華，裡面的影片可以重新剪 */
+      if (gone.kind === 'reel') for (const k of items) if ((k.kind === 'clip' || k.kind === 'moment') && k.reeled && (!gone.clipIds || gone.clipIds.includes(k.id))) { k.reeled = false; await put(k); } /* 刪掉精華，裡面的影片可以重新剪 */
       if (!(await del(id))) return;
       const o = bb.getOv(); if (o && o.id === id) { drop(); bb.setOv(null); } // 正在顯示這一筆的畫面一起關掉
       await refresh(); bb.toast('已刪除（點數和肉球保留）');
@@ -514,6 +561,7 @@
     async noteSave() { const t = (($('#ntext') || {}).value || '').trim(); if (!t) return bb.toast('先寫一句話吧');
       if (!(await put({ id: R.uid(), kind: 'note', at: new Date().toISOString(), text: t }))) return;
       bb.closeSheet(); const due = !bb.doneMine('note'), got = bb.earnMineDaily('note', 3, '寫日記'); await refresh(); bb.toast(got ? '已存進回憶冊 ✍️ +3' : due ? bb.PART_FAIL : '已存進回憶冊 ✍️（今天已領過日記點數）'); },
+    rroiApply() { if (!live || live.measuring) return; const r = {}; document.querySelectorAll('[data-roi]').forEach(e => { r[e.dataset.roi] = +e.value / 100; }); r.x = Math.min(r.x, 1-r.w); r.y = Math.min(r.y, 1-r.h); live.roi = r; bb.setOv({ type: 'rsleep' }); },
     async rbreath() {
       const my = live; if (!my || my.measuring) return;
       if (!my.roi) return bb.toast('請先在畫面上拖曳框出胸口或肚子');
@@ -522,22 +570,23 @@
       try {
         const r = await R.breath(my.v, my.roi, p => { const e = $('#rbp'); if (e) e.style.width = p * 100 + '%'; }, stale);
         if (stale()) return; my.measuring = false;
-        const ok = !!(r.bpm && r.confidence >= 0.5), bpm = Math.round(r.bpm || 0), sg = r.signal, lo = Math.min(...sg), hi = Math.max(...sg), W = 330, H = 70, LIM = M.BREATH_LIMIT;
+        const ok = !!(r.bpm && r.confidence >= 0.5), bpm = +(r.bpm || 0).toFixed(1), sg = r.signal, lo = Math.min(...sg), hi = Math.max(...sg), W = 330, H = 70, LIM = M.BREATH_LIMIT;
         const pts = sg.map((v, i) => `${(W * i / Math.max(1, sg.length - 1)).toFixed(1)},${(H - 6 - (H - 12) * (v - lo) / (hi - lo || 1)).toFixed(1)}`).join(' ');
         const gt = my.meta && my.meta.ground_truth && my.meta.ground_truth.breaths_per_min;
         if (!$('#rsout')) return;
-        my.breath = ok ? { bpm: r.bpm, confidence: r.confidence, src: r.src, seconds: r.seconds } : null;
+        const synthetic = !!(my.meta && my.meta.synthetic);
+        my.breath = ok && !synthetic ? { bpm: r.bpm, confidence: r.confidence, src: r.src, seconds: r.seconds } : null;
         const due = !bb.doneMine('sleep');
         $('#rsout').innerHTML = `<div class="card"><svg viewBox="0 0 ${W} ${H}" width="100%"><polyline fill="none" stroke="#35B5D9" stroke-width="2" points="${pts}"/></svg>
-          ${ok ? `<div class="h">每分鐘 ${bpm} 次　<span class="pill u">${UNVER}</span></div><div class="sub">${bpm > LIM ? `<b id="rbhigh">高於 ${LIM}，建議再量一次並留意。</b>` : ''}可信度 ${Math.round(r.confidence * 100)}%（${esc(r.src)}）・分析 ${r.seconds} 秒${gt ? `・人工計數約 ${gt} 次` : ''}。深睡時持續高於 ${LIM} 次才需要留意。這個方法還沒有和獸醫的實際計數比對過，${UNVER}。</div>`
-            : `<div class="h">訊號不夠清楚，這次不判讀</div><div class="sub">可信度只有 ${Math.round(r.confidence * 100)}%${r.reject === 'short' ? `，而且影片不到 ${R.BTH.minSec} 秒` : r.reject === 'moving' ? '，而且鏡頭在移動' : r.reject === 'edge' ? `：估出來的數字貼在這個方法量得到的上下限（每分鐘 ${r.range[0]}–${r.range[1]} 次）邊緣，多半不是真的呼吸` : ''}。請確認手機固定不動、${bb.pname()}在深睡，並框選起伏最明顯的位置。寧可不給數字，也不給錯的數字。</div>`}</div>
-          ${ok ? `<div class="two"><button class="btn ghost" style="margin:0" data-act="rsleepAgain">重新框選</button><button class="btn" style="margin:0" data-act="rbsave">📒 存入存摺${due ? '　🦴 +10' : ''}</button></div>`
+          ${ok ? `<div class="h">每分鐘 ${bpm} 次　<span class="pill u">${UNVER}</span></div><div class="sub">${bpm > LIM ? `<b id="rbhigh">高於 ${LIM}，建議再量一次並留意。</b>` : ''}週期訊號分數 ${Math.round(r.confidence * 100)}%（${esc(r.src)}）・分析 ${r.seconds} 秒${gt ? `・${synthetic ? '測試參考' : '來源標註'}約 ${gt} 次／分` : ''}。深睡時高於 ${LIM} 次請再量一次；持續偏高請聯絡獸醫。呼吸費力、張口或明顯不適時請立即就醫，不要等待連續紀錄。這個方法還沒有和獸醫的實際計數比對過，${UNVER}。</div>`
+            : `<div class="h">訊號不夠清楚，這次不判讀</div><div class="sub">週期訊號分數只有 ${Math.round(r.confidence * 100)}%${r.reject === 'short' ? `，而且影片不到 ${R.BTH.minSec} 秒` : r.reject === 'moving' ? '，而且鏡頭在移動' : r.reject === 'edge' ? `：估出來的數字貼在這個方法量得到的上下限（每分鐘 ${r.range[0]}–${r.range[1]} 次）邊緣，多半不是真的呼吸` : ''}。請確認手機固定不動、${bb.pname()}在深睡，並框選起伏最明顯的位置。寧可不給數字，也不給錯的數字。</div>`}</div>
+          ${ok && synthetic ? `<div class="bub"><b>合成／加速測試片，不是真實病患</b>只驗證計數與超過 30 的提示；不存入個人存摺、不給點數。</div><button class="btn ghost" data-act="rsleepPick">換自己的影片</button>` : ok ? `<div class="two"><button class="btn ghost" style="margin:0" data-act="rsleepAgain">重新框選</button><button class="btn" style="margin:0" data-act="rbsave">📒 存入存摺${due ? '　🦴 +10' : ''}</button></div>`
             : `<button class="btn" data-act="rsleepAgain">重新框選，再量一次</button><div class="two" id="rrefused"><button class="btn ghost" style="margin:0" data-act="rsleepPick">換一支影片</button><button class="btn ghost" style="margin:0" data-act="rhome">回首頁</button></div>`}`;
       } catch (e) { if ((e && e.name === 'AbortError') || stale()) return; my.measuring = false; bb.toast('量測失敗：' + (e && e.message ? e.message : '請換一支影片')); const o2 = $('#rsout'); if (o2) o2.innerHTML = `<button class="btn" data-act="rbreath">再量一次</button>`; }
     },
     // 呼吸量測存成一筆看得到的紀錄（存摺的睡眠呼吸圖與「最近存入」）
     async rbsave() {
-      const my = live; if (!my || !my.breath || my.saving) return; my.saving = true;
+      const my = live; if (!my || !my.breath || my.saving || (my.meta && my.meta.synthetic)) return; my.saving = true;
       if (!(await put({ id: R.uid(), kind: 'breath', at: new Date().toISOString(), ...my.breath }))) { my.saving = false; return; }
       const due = !bb.doneMine('sleep'), got = bb.earnMineDaily('sleep', 10, '錄睡覺影片'); drop(); await reload();
       U().tab = 'bank'; bb.save(true); bb.setOv(null); bb.render();

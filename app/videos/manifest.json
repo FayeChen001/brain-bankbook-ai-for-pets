@@ -731,5 +731,73 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "ground_truth": null
+  },
+  {
+    "file": "tests/sleep_test_24.mp4",
+    "thumb": "tests/sleep_test_24.jpg",
+    "title": "合成校正片：每分鐘 24 次週期",
+    "scenario": "D",
+    "species": "dog",
+    "duration_s": 60,
+    "synthetic": true,
+    "notes_zh": "【合成測試】以睡犬靜態畫面製作每分鐘 24 次位移，非真實病患；不可存入個人健康紀錄。",
+    "author": "以 Serial Number 54129 之授權畫面改作",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:A_domestic_dog_snoring.ogv",
+    "ground_truth": {
+      "breaths_per_min": 24,
+      "kind": "known synthetic displacement, not clinical breathing",
+      "roi": {
+        "x": 0.2,
+        "y": 0.33,
+        "w": 0.55,
+        "h": 0.38
+      }
+    }
+  },
+  {
+    "file": "tests/sleep_test_36.mp4",
+    "thumb": "tests/sleep_test_36.jpg",
+    "title": "合成校正片：每分鐘 36 次週期",
+    "scenario": "D",
+    "species": "dog",
+    "duration_s": 60,
+    "synthetic": true,
+    "notes_zh": "【合成測試】以睡犬靜態畫面製作每分鐘 36 次位移，非真實病患；不可存入個人健康紀錄。",
+    "author": "以 Serial Number 54129 之授權畫面改作",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:A_domestic_dog_snoring.ogv",
+    "ground_truth": {
+      "breaths_per_min": 36,
+      "kind": "known synthetic displacement, not clinical breathing",
+      "roi": {
+        "x": 0.2,
+        "y": 0.33,
+        "w": 0.55,
+        "h": 0.38
+      }
+    }
+  },
+  {
+    "file": "tests/cat_accelerated_4x.mp4",
+    "thumb": "tests/cat_accelerated_4x.jpg",
+    "title": "睡貓四倍速／重複剪接壓力測試",
+    "scenario": "D",
+    "species": "cat",
+    "duration_s": 60,
+    "synthetic": true,
+    "notes_zh": "【改速測試】真實睡貓片四倍速、重複到一分鐘，沒有人工呼吸真值；非心臟病案例，會放大手震與剪接假週期。",
+    "author": "FASTILY 原作；本專案加速與加標",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Siamese_Maine_Coon_3_2019-06-10.webm",
+    "ground_truth": {
+      "breaths_per_min": null,
+      "roi": {
+        "x": 0.1,
+        "y": 0.24,
+        "w": 0.3,
+        "h": 0.4
+      }
+    }
   }
 ]
