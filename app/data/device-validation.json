@@ -8,6 +8,7 @@
     "share cancellation does not report success",
     "WebKit IndexedDB reopen/abort and canvas MediaRecorder decode",
     "behavior upload starts disabled and source status loads",
+    "reported CCD case paths load with source offsets and no diagnosis",
     "discovery snapshot renders candidate links"
   ],
   "device": [

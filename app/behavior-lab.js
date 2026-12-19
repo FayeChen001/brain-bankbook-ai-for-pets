@@ -1,10 +1,11 @@
 (function () {
   'use strict';
   const $ = s => document.querySelector(s), R = window.BBReal, v = $('#video');
-  let objectURL, report, running = false, cancelled = false;
+  let objectURL, report, running = false, cancelled = false, caseToken = 0;
   const text = (id, s) => { $(id).textContent = s; };
   $('#file').onchange = () => {
     if (running) return;
+    caseToken++; $('.stage').hidden = false;
     if (objectURL) URL.revokeObjectURL(objectURL);
     report = null; $('#result').hidden = true; $('#overlay').getContext('2d').clearRect(0, 0, $('#overlay').width, $('#overlay').height);
     const f = $('#file').files[0]; $('#run').disabled = !f;
@@ -14,6 +15,7 @@
   $('#cancel').onclick = () => { cancelled = true; text('#status', '正在取消…'); };
   async function analyze() {
     if (running || !v.src) return;
+    caseToken++; $('.stage').hidden = false;
     running = true; cancelled = false; report = null; $('#result').hidden = true;
     $('#run').disabled = true; $('#file').disabled = true; $('#fixed').disabled = true; $('#cancel').hidden = false; $('#progress').hidden = false;
     try {
@@ -36,7 +38,11 @@
   }
   function render(r) {
     const a = r.analysis, d = r.description; $('#result').hidden = false;
-    text('#verdict', d.conclusion); text('#quality', `狗／貓實際偵測覆蓋 ${Math.round(a.detCoverage * 100)}%；多寵影格 ${Math.round(a.multi * 100)}%；背景變動 ${a.shake}。${d.reasons.join('；')}`);
+    text('#result h2', r.label ? `${r.label}：實測軌跡` : '這次實際看到什麼');
+    const petPct = Math.round(d.segments.reduce((n, s) => n + s.length, 0) / Math.max(1, a.n) * 100);
+    text('#verdict', d.conclusion); text('#quality', `狗／貓有效點覆蓋 ${petPct}%（含替代標籤偵測 ${Math.round(a.detCoverage * 100)}%）；多寵影格 ${Math.round(a.multi * 100)}%；背景變動 ${a.shake}。${d.reasons.join('；')}`);
+    const origin = $('#case-original'); origin.hidden = !/^https:\/\//.test(r.source || ''); if (!origin.hidden) origin.href = r.source;
+    text('#case-note', r.note || ''); $('#case-note').hidden = !r.note;
     const f = d.features; $('#metrics').replaceChildren();
     if (f) for (const s of [`可比較 ${f.observedSeconds.toFixed(1)} 秒`, `畫面內累積轉向 ${f.totalTurnDegrees.toFixed(0)}°（非繞圈次數）`, `最長近似停留 ${f.longestNearlyStillSeconds.toFixed(1)} 秒`]) { const p = document.createElement('p'); p.textContent = s; $('#metrics').append(p); }
     const svg = $('#path'), ns = 'http://www.w3.org/2000/svg', h = 640 * a.h / a.w; svg.setAttribute('viewBox', `0 0 640 ${h}`); svg.replaceChildren();
@@ -53,9 +59,28 @@
   }
   v.addEventListener('timeupdate', draw); $('#run').onclick = analyze;
   $('#download').onclick = () => { if (!report) return; const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'pet-path.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000); };
+  async function showCase(id) {
+    if (running) return;
+    const token = ++caseToken;
+    try {
+      const res = await fetch('data/behavior-track-results.json'); if (!res.ok) throw new Error();
+      const rows = await res.json(), r = rows.find(x => x.id === id);
+      if (!r) throw new Error(); if (token !== caseToken || running) return;
+      v.pause(); $('.stage').hidden = true; report = r; render(r);
+      text('#status', `案例實測：${r.label || r.id}，分析 ${r.analysis.dur} 秒。這裡載入的是已跑的軌跡數據；原片請由案例連結觀看，未轉存到本站。`);
+      $('#result').scrollIntoView({ block: 'start' });
+    } catch { if (token === caseToken) text('#status', '案例軌跡暫時無法讀取，請稍後重試。'); }
+  }
   fetch('data/behavior-validation.json').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(d => {
     const el = $('#cases'); el.replaceChildren();
-    for (const x of d.cases) { const p = document.createElement('p'), a = document.createElement('a'); a.href = x.source; a.textContent = x.name; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.append(a, document.createTextNode('：' + x.result)); el.append(p); }
+    for (const x of d.cases) {
+      const p = document.createElement('p'), a = document.createElement('a'); a.href = x.source; a.textContent = x.name; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.append(a, document.createTextNode('：' + x.result));
+      for (const [id, label] of [[x.trackId, '看這支的實測軌跡'], [x.segmentTrackId, '看連續片段的軌跡']]) {
+        if (!id) continue;
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.case = id; b.onclick = () => showCase(id); p.append(document.createElement('br'), b);
+      }
+      el.append(p);
+    }
   }).catch(() => text('#cases', '無法讀取案例紀錄；尚不能宣稱已通過臨床驗證。'));
-  window.BBBehaviorLab = { analyze, get report() { return report; } };
+  window.BBBehaviorLab = { analyze, showCase, get report() { return report; } };
 })();

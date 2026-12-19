@@ -44,6 +44,11 @@ try {
   assert.ok(device.filter(r => !r.name.includes('Canvas') && r.status !== 'manual_required').every(r => r.status === 'passed'));
   assert.equal(device.find(r => r.name.includes('Canvas')).status, 'passed'); passed.push('WebKit IndexedDB reopen/abort and canvas MediaRecorder decode');
   await page.goto(base + '/behavior-lab.html'); await page.locator('#cases a').first().waitFor(); assert.equal(await page.locator('#run').isDisabled(), true); passed.push('behavior upload starts disabled and source status loads');
+  await page.locator('[data-case="bailey"]').click(); await page.waitForFunction(() => BBBehaviorLab.report?.id === 'bailey');
+  assert.ok(await page.locator('#path line').count() > 50); assert.match(await page.locator('#case-note').innerText(), /前庭/);
+  await page.locator('[data-case="sasha-circle"]').click(); await page.waitForFunction(() => BBBehaviorLab.report?.id === 'sasha-circle');
+  assert.equal(await page.evaluate(() => BBBehaviorLab.report.sourceOffsetSeconds), 13);
+  assert.equal(await page.evaluate(() => BBBehaviorLab.report.description.dementiaDiagnosis), null); passed.push('reported CCD case paths load with source offsets and no diagnosis');
   await page.goto(base + '/trend-review.html'); await page.locator('#candidates a').first().waitFor(); assert.ok(await page.locator('#candidates a').count() >= 20); passed.push('discovery snapshot renders candidate links');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); assert.deepEqual(errors, []);
   console.log(JSON.stringify({ engine: 'Playwright WebKit; mobile viewport; NOT physical iPhone Safari', passed, device, pageErrors: errors }, null, 2));

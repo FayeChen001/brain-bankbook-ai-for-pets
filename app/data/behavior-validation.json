@@ -3,6 +3,26 @@
   "validatedDementiaClassifier": false,
   "cases": [
     {
+      "name": "Bailey：飼主／報導標示認知障礙案例",
+      "source": "https://www.tiktok.com/@tammieandthedogs/video/7523798252425202975",
+      "evidence": "https://blog.animalreskue.com/senior-labrador-with-dementia-warms-hearts-in-daily-routine-video/",
+      "result": "原片已取得；分析前 45 秒／225 格，模型取得 151 個物件點（含替代標籤），其中 145 個狗／貓有效點，覆蓋 64%。另跑連續片段，狗／貓有效點覆蓋 66%。兩次皆未通過路線品質門檻，不輸出失智判定。飼主貼文標示 CCD；報導稱 Bailey，未取得獸醫病歷。原片含剪接、手持跟拍、其他狗入鏡；字幕另提曾患前庭疾病。不能將其當成單一失智病因的確診真值。",
+      "pipelineTested": true,
+      "clinicalGroundTruth": null,
+      "trackId": "bailey",
+      "segmentTrackId": "bailey-walk"
+    },
+    {
+      "name": "Sasha：飼主／報導標示認知障礙案例",
+      "source": "https://www.tiktok.com/@idaliagarza09/video/7268332811810049322",
+      "evidence": "https://www.onegreenplanet.org/animals/effects-doggie-dementia-tiktok-video/",
+      "result": "原片已取得；分析前 45 秒／225 格，模型取得 139 個物件點（含替代標籤），其中 136 個狗／貓有效點，覆蓋 60%。另跑連續片段，狗／貓有效點覆蓋 71%。兩次皆未通過路線品質門檻，不輸出失智判定。報導稱 Sasha 於 2022 年經獸醫診斷失智；未取得病歷。已檢視桌腳附近轉向及床旁狹窄處停留的畫面；原片有剪接、遮擋與手持鏡頭。字幕中的忘記、迷向不能單靠畫面確認。",
+      "pipelineTested": true,
+      "clinicalGroundTruth": null,
+      "trackId": "sasha",
+      "segmentTrackId": "sasha-circle"
+    },
+    {
       "name": "Cricket：原作者表示獸醫診斷 CCD",
       "source": "https://dogdementia.com/dog-dementia-circling-behavior/",
       "result": "已在原播放器檢視，但原檔下載 HTTP 403，未送入本地模型；室內片段經原作者加速，不能估真實步速。尚未取得病歷或人工軌跡標註。",
@@ -44,5 +64,7 @@
       "pipelineTested": true,
       "clinicalGroundTruth": null
     }
-  ]
+  ],
+  "reportedCaseVideosTested": 2,
+  "newCasesCompletedAt": "2026-12-19"
 }
