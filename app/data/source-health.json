@@ -1,0 +1,149 @@
+{
+  "checkedAt": "2026-12-19T02:35:51.605Z",
+  "playbackVerified": false,
+  "sources": [
+    {
+      "id": "hosico-fb",
+      "url": "https://www.facebook.com/reel/1196159809647778/",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "http",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 489240
+    },
+    {
+      "id": "paws-ig",
+      "url": "https://www.instagram.com/reel/DGAWE6rR32C/",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "http",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 700902
+    },
+    {
+      "id": "snoot-ig",
+      "url": "https://www.instagram.com/p/Bm-GkRFF0kA/",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "http",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 703611
+    },
+    {
+      "id": "snoot-ig-2",
+      "url": "https://www.instagram.com/p/BnG2bcODVTd/",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "http",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 704709
+    },
+    {
+      "id": "cup-cat",
+      "url": "https://www.youtube.com/watch?v=eeVKfsK94v8",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "oembed",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 789
+    },
+    {
+      "id": "paws-dog",
+      "url": "https://www.youtube.com/watch?v=Jj00Mw2u2ow",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "oembed",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 945
+    },
+    {
+      "id": "sleep-vet",
+      "url": "https://www.youtube.com/watch?v=b-QZ_YOqhGU",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "oembed",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 857
+    },
+    {
+      "id": "normal-vet",
+      "url": "https://www.youtube.com/shorts/THgBCYhv_kA",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "oembed",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 842
+    },
+    {
+      "id": "dyspnea-small",
+      "url": "https://www.youtube.com/watch?v=KQ6voTguwGM",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "oembed",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 824
+    },
+    {
+      "id": "dyspnea-large",
+      "url": "https://www.youtube.com/watch?v=Bp0elSFxkus",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "oembed",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 820
+    },
+    {
+      "id": "dyspnea-cat",
+      "url": "https://www.youtube.com/watch?v=zpxi4QbFen8",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "oembed",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 838
+    },
+    {
+      "id": "ccd-cricket",
+      "url": "https://www.youtube.com/watch?v=bPR2vrnCeiY",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "oembed",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 829
+    },
+    {
+      "id": "ccd-circles",
+      "url": "https://www.youtube.com/watch?v=vnzGfo3AJtM",
+      "checkedAt": "2026-12-19T02:35:51.605Z",
+      "status": 200,
+      "state": "reachable",
+      "method": "oembed",
+      "playbackVerified": false,
+      "loginRedirect": false,
+      "responseBytes": 854
+    }
+  ]
+}

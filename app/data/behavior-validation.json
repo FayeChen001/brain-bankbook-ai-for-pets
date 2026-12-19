@@ -1,0 +1,48 @@
+{
+  "updated": "2026-12-19",
+  "validatedDementiaClassifier": false,
+  "cases": [
+    {
+      "name": "Cricket：原作者表示獸醫診斷 CCD",
+      "source": "https://dogdementia.com/dog-dementia-circling-behavior/",
+      "result": "已在原播放器檢視，但原檔下載 HTTP 403，未送入本地模型；室內片段經原作者加速，不能估真實步速。尚未取得病歷或人工軌跡標註。",
+      "pipelineTested": false,
+      "clinicalGroundTruth": null
+    },
+    {
+      "name": "Daisy：Preventive Vet 認知退化案例",
+      "source": "https://www.preventivevet.com/dogs/dog-dementia",
+      "result": "公開病例說明與影片來源已找到；原檔下載 HTTP 403，未送入本地模型。",
+      "pipelineTested": false,
+      "clinicalGroundTruth": null
+    },
+    {
+      "name": "Ambra 高齡日常對照",
+      "source": "https://www.pdte.eu/post/canine-cognitive-dysfunction-syndrome-ccds",
+      "result": "已跑 38.83 秒／194 格，偵測覆蓋 1%，背景變動 37.45；未通過路線品質條件。作者描述成功老化，不是失智陽性案例；多犬跟拍，品質拒絕。",
+      "pipelineTested": true,
+      "clinicalGroundTruth": null
+    },
+    {
+      "name": "授權庭院日常對照",
+      "source": "videos/dog_yard_01.mp4",
+      "result": "已跑 28.5 秒／143 格，偵測覆蓋 50%，背景變動 0.99；未通過路線品質條件。授權日常片，無疾病標註；不能當已確診健康陰性。",
+      "pipelineTested": true,
+      "clinicalGroundTruth": null
+    },
+    {
+      "name": "神經科衛教頁的示意片",
+      "source": "https://www.canineneurology.com/post/dog-dementia-tips-on-how-to-make-your-home-dog-dementia-friendly",
+      "result": "下載後檢視為幼犬與孩童的示意素材，已排除，不當作失智案例。",
+      "pipelineTested": false,
+      "clinicalGroundTruth": null
+    },
+    {
+      "name": "授權進食日常片：上傳介面實測",
+      "source": "videos/dog_bowl_01.mp4",
+      "result": "已經由新頁面上傳並跑 23.73 秒／119 格，偵測覆蓋 100%，已畫出軌跡；原片手持，未採用路線行為指標，沒有判定失智。",
+      "pipelineTested": true,
+      "clinicalGroundTruth": null
+    }
+  ]
+}

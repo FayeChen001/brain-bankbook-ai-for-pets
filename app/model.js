@@ -200,6 +200,33 @@
   // 絕對門檻（睡眠呼吸：一天一個值，高於 limit 就是超出）。狀態的定義同上：連續 3 天超出而且包含最新一天＝alert
   function absoluteThreshold(values, limit, brk) { return { limit, ...seriesState(values.map(v => v > limit), brk) }; }
 
+  // 日彙總保留原始精度；只在顯示時格式化，避免 30.4 變 30 而漏掉門檻。
+  function recordDay(at) {
+    const d = new Date(at); if (!Number.isFinite(+d)) return null;
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  }
+  function dailyBreathing(items) {
+    const byDay = {};
+    for (const r of items || []) {
+      if (r.kind !== 'breath' || r.synthetic || !Number.isFinite(r.bpm) || r.bpm < 5 || r.bpm > 120) continue;
+      const day = recordDay(r.at); if (day) (byDay[day] = byDay[day] || []).push(r.bpm);
+    }
+    const dates = Object.keys(byDay).sort();
+    return { dates, values: dates.map(d => median(byDay[d])) };
+  }
+  // 每個有效紀錄日取最後一次；品質不合格、娛樂片與合成片都不推斷表現。
+  // 連續三個紀錄日沒到達只作「留意」，不給失智分數，也不偽造時間值。
+  function completionState(items) {
+    const byDay = new Map();
+    for (const r of [...(items || [])].sort((a, b) => +new Date(a.at) - +new Date(b.at))) {
+      if (r.kind !== 'clip' || r.ch !== 'hide' || r.synthetic || !r.q || r.q.bad || !Number.isFinite(r.q.pct) || r.q.pct < 60 || !r.m || !(r.m.samples >= 6) || typeof r.m.ok !== 'boolean') continue;
+      const day = recordDay(r.at); if (day) byDay.set(day, { day, missed: keyValue('hide', r.m) == null });
+    }
+    const days = [...byDay.values()]; let run = 0;
+    for (let i = days.length - 1; i >= 0 && days[i].missed; i--) run++;
+    return { state: run >= 3 ? 'watch' : 'normal', run, dates: run ? days.slice(-run).map(d => d.day) : [], totalDays: days.length };
+  }
+
   // ── 模型 C：腦力問卷計分 ───────────────────────────────
   // 本原型自編的題目，依 DISHAA 的行為面向分組；分級門檻是示範值，尚未經臨床驗證。正式版將改用已發表並可授權使用的量表
   // 每一題都是一句完整的問句；{n} 會換成毛孩的名字（quizText）
@@ -375,6 +402,6 @@
     return agg;
   }
 
-  const api = { AT_GOAL, atGoal, BAND_K, BIG_BOX, BREATH_LIMIT, NAME_SLOW, BASE_N, RECENT_N, STAMP_N, QUIZ_DAYS, REEL_N, REEL_DAYS, f1, MISS, QUALITY, REJECT, reject, rejectLabel, keyValue, keyText, metricCells, metricText, caption, CHALLENGES, estimateRate, chestSignals, pixelSignal, challengeMetrics, baselineDrift, absoluteThreshold, seriesState, scoreQuiz, QUIZ, quizText, cnt, FREQ, demoHistory, demoTrack, median };
+  const api = { recordDay, dailyBreathing, completionState, AT_GOAL, atGoal, BAND_K, BIG_BOX, BREATH_LIMIT, NAME_SLOW, BASE_N, RECENT_N, STAMP_N, QUIZ_DAYS, REEL_N, REEL_DAYS, f1, MISS, QUALITY, REJECT, reject, rejectLabel, keyValue, keyText, metricCells, metricText, caption, CHALLENGES, estimateRate, chestSignals, pixelSignal, challengeMetrics, baselineDrift, absoluteThreshold, seriesState, scoreQuiz, QUIZ, quizText, cnt, FREQ, demoHistory, demoTrack, median };
   if (typeof module !== 'undefined') module.exports = api; else root.BrainModel = api;
 })(this);

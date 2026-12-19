@@ -1,0 +1,53 @@
+[
+  {
+    "init": "localStorage.setItem('bb_app',JSON.stringify({v:2,onboarded:true,pet:{name:'小麥',kind:'dog',age:12},tab:'home'}));"
+  },
+  {
+    "nav": "http://127.0.0.1:8766/"
+  },
+  {
+    "js": "for(let d=16;d<=18;d++){await BBReal.put({id:'breath'+d,kind:'breath',at:'2026-12-'+d+'T04:00Z',bpm:30.4});await BBReal.put({id:'miss'+d,kind:'clip',ch:'hide',at:'2026-12-'+d+'T04:00Z',m:{ok:false,arrival:null,samples:60},q:{bad:null,pct:100},src:'videos/dog_bowl_01.mp4'});} await __real.refresh(); const a=__app.A();if(a.resp.some(v=>v!==30.4)||a.respAbs.state!=='alert'||a.completion.state!=='watch')throw Error('alert regression'); __app.act('tab','bank'); if(!document.body.innerText.includes('30.4')||!document.body.innerText.includes('未找到目標'))throw Error('bank missing detail');return {resp:a.resp,state:a.respAbs.state,completion:a.completion};",
+    "tag": "fractional and incomplete integration"
+  },
+  {
+    "shot": "bank-alerts"
+  },
+  {
+    "click": "tab:report"
+  },
+  {
+    "js": "if(!document.querySelector('#repcompletion')||!document.querySelector('#repcompletion').innerText.includes('留意')) throw Error('report watch missing');return document.querySelector('#repcompletion').innerText;",
+    "tag": "report watch"
+  },
+  {
+    "click": "tab:feed"
+  },
+  {
+    "js": "if(!document.querySelector('a[href=\"behavior-lab.html\"]')||!document.querySelector('a[href=\"trend-review.html\"]'))throw Error('missing new links');if(document.querySelector('[data-act*=filter]'))throw Error('filters returned');return 'video links present';"
+  },
+  {
+    "nav": "http://127.0.0.1:8766/device-check.html"
+  },
+  {
+    "js": "return await BBDeviceCheck.run();",
+    "tag": "device capabilities"
+  },
+  {
+    "nav": "http://127.0.0.1:8766/trend-review.html"
+  },
+  {
+    "js": "if(document.querySelectorAll('#candidates a').length<20)throw Error('missing candidates');return document.querySelector('#status').innerText;",
+    "tag": "discovery UI"
+  },
+  {
+    "shot": "trend-review"
+  },
+  {
+    "nav": "http://127.0.0.1:8766/behavior-lab.html",
+    "wait": 500
+  },
+  {
+    "js": "if(document.querySelectorAll('#cases a').length<5)throw Error('case status missing');return 'case validation states visible';",
+    "tag": "case status"
+  }
+]

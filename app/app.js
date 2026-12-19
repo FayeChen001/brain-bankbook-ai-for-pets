@@ -68,7 +68,7 @@
   via(['week', 'over', 'extra', 'cond'], () => D);
   via(['points', 'log', 'quiz', 'quizDraft', 'quizPaidAt', 'daily', 'care', 'rests'], cur);
   // 存檔：寫不進去（空間不足、無痕模式）時回傳 false 並提示。quiet＝只是記住版面（分頁、選到哪個挑戰），失敗不用吵使用者
-  const SAVE_FAIL = '儲存失敗，裝置空間可能不足';
+  const SAVE_FAIL = '無法儲存，可能是空間不足或瀏覽器限制';
   let failAt = 0;
   // 兩個分頁同時開著：每次寫入前先看 localStorage 是不是被另一個分頁改過；改過就先把對方的變更併進來再寫，
   // 不會用這個分頁的舊狀態整份蓋掉對方剛拿到的點數、肉球、問卷、今日任務。
@@ -261,15 +261,15 @@
     const skipped = idx.filter(skip).map(i => ({ i, why: hide[i].q.bad })), miss = idx.filter(i => !skip(i) && latAll[i] == null).map(i => ({ i }));
     const ready = lat.length >= BASE_N, dl = ready ? M.baselineDrift(lat) : null;
     // 睡眠呼吸：同一天量幾次都只算一天（取中位數）。「持續」看的是連續幾天，不是連續幾次
-    const byDay = {}; all.filter(i => i.kind === 'breath' && typeof i.bpm === 'number').forEach(b => { const k = dkey(b.at); (byDay[k] = byDay[k] || []).push(b.bpm); });
-    const respDates = Object.keys(byDay).sort(), resp = respDates.map(k => Math.round(M.median(byDay[k])));
+    const daily = M.dailyBreathing(all), respDates = daily.dates, resp = daily.values;
     // 「連續 3 天」＝相鄰的日曆日：兩個量測日中間隔了一天以上，連續就斷了
     const dayNo = k => { const p = k.split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / DAY); };
     const respAbs = M.absoluteThreshold(resp, M.BREATH_LIMIT, respDates.map((k, i) => i > 0 && dayNo(k) - dayNo(respDates[i - 1]) > 1));
-    const mets = buildMets({ dl, dp: null, respAbs, latDates, dates, respDates, resp });
+    const mets = buildMets({ dl, dp: null, respAbs, latDates, dates, respDates, resp }), completion = M.completionState(all);
+    if (completion.state === 'watch') mets.push({ k: 'completion', name: '藏零食完成情況', state: 'watch', say: '連續未找到目標', watchS: `最近 ${completion.run} 個有效紀錄日都未找到零食（${md(completion.dates[0])} 起）。請先核對拍攝與遊戲條件，並把這段變化記下來與獸醫討論；這不等同失智`, histS: '', d: completion });
     const { first, weekNo, start } = mineWeek(all);
     return { mine: true, n, unit: '次', lat, latAll, latDates, vi, skipped, miss, skip, pac: [], resp, respDates, respU: '天', dates, ready, dl, dp: null, respAbs, mets, alerts: mets.filter(m => m.state === 'alert'),
-      older: false, weekNo, first, weekStart: start, clips, hide, rests: U.rests.length, nopet: clips.filter(c => c.q && c.q.bad === 'nopet').length };
+      older: false, completion, weekNo, first, weekStart: start, clips, hide, rests: U.rests.length, nopet: clips.filter(c => c.q && c.q.bad === 'nopet').length };
   }
   const A = () => (mode === 'demo' ? demoA() : mineA());
   const f1 = M.f1;
@@ -503,7 +503,7 @@
   // 存摺「最近存入」的一列（我的資料：真實影片與呼吸量測）
   function realRow(i) {
     const dt = md(dkey(i.at));
-    if (i.kind === 'breath') return `<div class="li" data-act="bview:${esc(i.id)}"><span>${dt}　睡眠呼吸<small>${UNVER}</small></span><span>${Math.round(i.bpm)} 次／分　<i class="stampmark">存</i></span></div>`;
+    if (i.kind === 'breath') return `<div class="li" data-act="bview:${esc(i.id)}"><span>${dt}　睡眠呼吸<small>${UNVER}</small></span><span>${f1(i.bpm)} 次／分　<i class="stampmark">存</i></span></div>`;
     const c = M.CHALLENGES[i.ch] || M.CHALLENGES.hide, bad = i.q && i.q.bad;
     return `<div class="li" data-act="rview:${esc(i.id)}"><span>${dt}　${c.chip}</span>${bad ? `<span class="nc">未計入・${esc(M.rejectLabel(bad))}</span>` : `<span>${M.keyText(i.ch, i.m)}　<i class="stampmark">存</i></span>`}</div>`;
   }
@@ -529,7 +529,7 @@
       ${a.skipped.length ? `<div class="li"><span>未計入 ${a.skipped.length} 次</span><span class="nc">${kinds.map(k => `${esc(M.rejectLabel(k))} ${cnt(k)}`).join('・')}</span></div>` : ''}
       ${a.miss.length ? `<div class="li"><span>${M.MISS} ${a.miss.length} 次</span><span class="nc">有參與，但沒有時間可以記</span></div>` : ''}
       <div class="li" id="partline"><span>🙋 參與度</span><span class="nc">請假 ${a.rests} 次・沒興趣 ${a.nopet} 次</span></div>
-      <div class="sub" style="margin-top:8px">沒拍好、或${nm}不想玩的那幾次，不會算進趨勢，也不會被當成退步；請假和沒興趣的次數另外記在「參與度」。圖上的 × 是未計入${mine ? '、○ 是沒到達' : '的週次。夜間踱步和睡眠呼吸不需要牠配合，所以每週都有資料'}。</div></div>`;
+      <div class="sub" style="margin-top:8px">沒拍好、或${nm}不想玩的那幾次，不會算進趨勢，也不會被當成退步；連續三個有效紀錄日未找到目標會另列留意提醒，不換算成時間數值；請假和沒興趣另外記在「參與度」。圖上的 × 是未計入${mine ? '、○ 是沒到達' : '的週次。夜間踱步和睡眠呼吸不需要牠配合，所以每週都有資料'}。</div></div>`;
     const latCard = `<div class="card"><div class="h">${M.CHALLENGES.hide.labels.arrival}（秒）</div><div class="sub">${a.ready ? '綠色帶是牠自己的平常範圍；× 是未計入的紀錄；淡色底是連續 3 次以上超出的那幾段' : mine ? `每一點是一支有效的藏零食影片；累積 ${BASE_N} 次後，會出現牠自己的平常範圍` : `累積 ${BASE_N} 次有效紀錄後，會出現牠自己的平常範圍`}</div>
       ${a.lat.length ? chart(a.lat, a.dates, a.dl, '#FF9A3D', { vi: a.vi, total: a.n, skipped: a.skipped, miss: a.miss }) : `<div class="empty">${a.n ? '還沒有有效的藏零食紀錄' : '還沒有藏零食影片。存下第一支之後，這裡會開始畫出趨勢。'}</div>`}</div>`;
     const pacCard = mine
@@ -537,12 +537,12 @@
       : `<div class="card"><div class="h">夜間踱步（次／晚）</div><div class="sub">攝影機在 22:00–06:00 記錄到的來回走動</div>${chart(a.pac, a.dates, a.dp, '#8C7BFF', null, { ...(a.dp || {}), int: true })}
       <button class="btn sm ghost" data-act="night">看昨晚的紀錄</button></div>`;
     const respCard = `<div class="card"><div class="h">睡眠呼吸（次／分）</div><div class="sub">${mine ? `每天一個值（同一天量幾次取中位數）；連續 3 天高於 ${M.BREATH_LIMIT} 次才算持續偏高` : `示範資料每週量一次；連續 3 次高於 ${M.BREATH_LIMIT} 次才算持續偏高`}・<b>${UNVER}</b></div>
-      ${a.resp.length ? chart(a.resp, a.respDates, null, '#35B5D9', null, { ...a.respAbs, word: '偏高', int: true }) : `<div class="empty">還沒有量過。${nm}熟睡時錄 30 秒，就能量一次。</div>`}
+      ${a.resp.length ? chart(a.resp, a.respDates, null, '#35B5D9', null, { ...a.respAbs, word: '偏高' }) : `<div class="empty">還沒有量過。${nm}熟睡時錄 60 秒（至少 30 秒），再圈選胸腹量測。</div>`}
       <button class="btn sm ghost" data-act="sleep">${mine ? '用睡覺影片量一次' : '現在量一次'}</button></div>`;
     const sum = [], lastOf = v => v[v.length - 1];
     if (a.lat.length) sum.push(row('🥤 ' + M.CHALLENGES.hide.labels.arrival, f1(lastOf(a.lat)), '秒', met('lat'), '最新一次'));
     if (a.pac.length) sum.push(row('🌙 夜間踱步', M.cnt(lastOf(a.pac)), '次', met('pac'), '最新一晚'));
-    if (a.resp.length) sum.push(row('😴 睡眠呼吸', M.cnt(lastOf(a.resp)), '次', met('resp'), `最新一${mine ? '天' : '次'}・${UNVER}`));
+    if (a.resp.length) sum.push(row('😴 睡眠呼吸', f1(lastOf(a.resp)), '次', met('resp'), `最新一${mine ? '天' : '次'}・${UNVER}`));
     let led;
     if (mine) { const rec = (EXT.items() || []).filter(i => i.kind === 'clip' || i.kind === 'breath').slice(0, 6); led = rec.length ? rec.map(realRow).join('') : '<div class="sub">還沒有紀錄。存下第一支挑戰影片後，會列在這裡。</div>'; }
     else led = D.extra.filter(x => !x.last).slice(-3).reverse().map(x => { const c = M.CHALLENGES[x.ch] || M.CHALLENGES.hide, dt = x.at ? md(dkey(x.at)) : '剛剛';

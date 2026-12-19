@@ -1,0 +1,45 @@
+{
+  "engine": "Playwright WebKit; mobile viewport; NOT physical iPhone Safari",
+  "passed": [
+    "four weekly tasks; separate video tab",
+    "30.4 alert and incomplete-day watch reach report",
+    "simulated quota failure preserves video preview and retry",
+    "uploaded MP4 persists after page reload",
+    "share cancellation does not report success",
+    "WebKit IndexedDB reopen/abort and canvas MediaRecorder decode",
+    "behavior upload starts disabled and source status loads",
+    "discovery snapshot renders candidate links"
+  ],
+  "device": [
+    {
+      "name": "IndexedDB 寫入、關閉、重開與讀取",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "中止交易",
+      "status": "passed",
+      "detail": "模擬中止；不等同實機磁碟已滿測試"
+    },
+    {
+      "name": "Canvas 錄製與解碼",
+      "status": "passed",
+      "detail": "video/mp4, 2475 bytes；非相機測試"
+    },
+    {
+      "name": "原生檔案分享",
+      "status": "manual_required",
+      "detail": "API 存在，仍需實際操作系統面板"
+    },
+    {
+      "name": "實體相機與真正空間不足",
+      "status": "manual_required",
+      "detail": ""
+    }
+  ],
+  "pageErrors": [],
+  "testedAt": "2026-12-19",
+  "persistentContext": true,
+  "physicalDeviceTested": false,
+  "note": "Playwright WebKit 私密 context 的 Blob 寫入實際中止；一般 persistent context 通過。真正磁碟滿、實體相機與系統分享面板未驗證。"
+}

@@ -387,9 +387,10 @@
     const rU = a.respU, rUn = rU === '天' ? '個量測日' : rU, respAvgT = nd === 1 ? `最近 1 ${rUn}每分鐘 ${respLast} 次` : `最新一${rU}每分鐘 ${respLast} 次，最近 ${lastN} ${rUn}平均 ${f1(respAvg)} 次`;
     const respTxt = nd ? `睡眠呼吸：${respAvgT}<small>（${demo ? '示範資料・' : ''}${UNVER}）</small><span id="represp">${pill(mr)}</span>` : `睡眠呼吸：${none}`;
     const hideLab = `${C.hide.chip}・${C.hide.labels.arrival}`, hideMiss = a.miss.length ? `，${M.MISS} ${a.miss.length} 支` : '';
-    const hideTxt = mine
+    const hideTxt0 = mine
       ? (a.dl ? `${hideLab}（秒）：${ch(a.dl)}<small>（${a.lat.length} 次有效${hideMiss}）</small>${pill(met('lat'))}` : a.lat.length ? `${hideLab}：${medT(a.lat, '秒', '支')}<small>（${a.lat.length} 次有效${hideMiss}，基準建立中）</small>` : a.n ? `${hideLab}：${a.miss.length ? M.MISS : '沒有有效紀錄'}<small>（真實影片 ${a.n} 支）</small>` : `${hideLab}：${none}`)
       : `${hideLab}（秒）：${ch(a.dl)}${tagD}${pill(met('lat'))}<br>你的${keyRow('hide').txt}`;
+    const hideTxt = hideTxt0 + (mine && met('completion') ? `<br><span id="repcompletion">${pill(met('completion'))}</span>` : '');
     const rows = [
       ['D 定向與空間', detTxt, dom('迷失方向')],
       ['I 社交互動', nameTxt, dom('社交互動')],
@@ -427,7 +428,7 @@
     const base = a.mets.filter(m => m.k !== 'resp'), baseAl = base.filter(m => m.state === 'alert'), baseW = base.filter(m => m.state === 'watch'), baseH = base.filter(m => m.histS);
     const dTag = `（${demo ? '示範資料；' : ''}${UNVER}）`;
     const findings = (a.ready ? sent(baseAl.map(m => `${m.alertS}（${Number.isFinite(m.d.changePct) ? `${m.d.changePct >= 0 ? '+' : ''}${Math.round(m.d.changePct * 100)}%；` : ''}前者是前 ${M.BASE_N} 次的中位數，後者是最近 ${M.RECENT_N} 次的平均）`)) + sent(baseW.map(m => m.watchS)) + sent(baseH.map(m => m.histS))
-        + (baseAl.length || baseW.length ? '' : `${baseH.length ? '目前' : ''}有基準的指標均在個體基準範圍內，無持續偏離。`) : `個體基準尚未建立（有效的藏零食紀錄 ${a.lat.length} / ${M.BASE_N} 次）。`)
+        + (baseAl.length || baseW.length ? '' : `${baseH.length ? '目前' : ''}有基準的指標均在個體基準範圍內，無持續偏離。`) : `個體基準尚未建立（有效的藏零食紀錄 ${a.lat.length} / ${M.BASE_N} 次）。` + sent(baseW.filter(m => m.k === 'completion').map(m => m.watchS)))
       + (nd ? (mr.state === 'alert' ? `${mr.alertS.replace(`（${UNVER}）`, '')}${dTag}。` : mr.state === 'watch' ? `${mr.watchS}${dTag}。` : `睡眠呼吸：${respAvgT}，未連續高於 ${M.BREATH_LIMIT} 次${dTag}。${mr.histS ? mr.histS + '。' : ''}`) : '尚無睡眠呼吸紀錄。')
       + (I.slowName ? ddx.find(d => /^叫名字/.test(d[0]))[0] + '。' : '')
       + (I.qVet ? `飼主問卷 ${qz.total} / ${qz.max} 分（${qT}；自編題目、示範門檻）：${qz.advice}。` : qWarn ? `<span id="repqwarn">問卷顯示有一些變化，建議下次看診時和獸醫討論（飼主問卷 ${qz.total} / ${qz.max} 分；自編題目、示範門檻）。</span>` : '');
@@ -495,7 +496,7 @@
         const thumb = await R.thumb(my.v, Math.min(1, my.v.duration / 2));
         if (live !== my) return;
         const it = { id: R.uid(), kind: 'moment', at: new Date().toISOString(), trendId: my.trendId, caption, thumb, dateLabel: dl(new Date()), duration: my.v.duration, blob: my.src.blob };
-        if (!(await put(it))) { my.saving = false; if (btn) btn.disabled = false; if (status) status.textContent = '沒有存成功，可以再試一次。'; return; }
+        if (!(await put(it))) { my.saving = false; if (btn) btn.disabled = false; if (status) status.textContent = '沒有存成功，預覽仍保留。可重試；若使用私密分頁或空間不足，請改用一般分頁並確認裝置空間。'; return; }
         drop(); await reload(); U().tab = 'album'; bb.save(true); bb.setOv(null); bb.toast('可愛瞬間存好了，可加入精華 🎞');
       } catch (e) { my.saving = false; if (btn) btn.disabled = false; if (status) status.textContent = '儲存失敗，請再試一次。'; bb.toast(SAVE_FAIL); }
     },
@@ -551,7 +552,7 @@
       await refresh(); bb.toast('已刪除（點數和肉球保留）');
     },
     ndel(id) { const it = items.find(i => i.id === id); if (!it) return; bb.sheet(`<div class="h">${dl(it.at)}</div><div class="sub" style="font-size:15px;color:#4A3426">${esc(it.text)}</div><button class="btn ghost sm" data-act="rdel:${esc(id)}">刪除這則</button><button class="btn ghost sm" data-act="closeSheet">關閉</button>`); },
-    bview(id) { const it = items.find(i => i.id === id); if (!it) return; bb.sheet(`<div class="h">${dl(it.at)}　睡眠呼吸</div><div class="sub" style="font-size:15px;color:#4A3426">每分鐘 ${Math.round(it.bpm)} 次・可信度 ${Math.round((it.confidence || 0) * 100)}%・分析 ${f1(it.seconds)} 秒<br><small>${UNVER}</small></div><button class="btn ghost sm" data-act="rdel:${esc(id)}">刪除這筆</button><button class="btn ghost sm" data-act="closeSheet">關閉</button>`); },
+    bview(id) { const it = items.find(i => i.id === id); if (!it) return; bb.sheet(`<div class="h">${dl(it.at)}　睡眠呼吸</div><div class="sub" style="font-size:15px;color:#4A3426">每分鐘 ${f1(it.bpm)} 次・週期訊號分數 ${Math.round((it.confidence || 0) * 100)}%・分析 ${f1(it.seconds)} 秒<br><small>${UNVER}</small></div><button class="btn ghost sm" data-act="rdel:${esc(id)}">刪除這筆</button><button class="btn ghost sm" data-act="closeSheet">關閉</button>`); },
     mood(k) { if (!R.MOODS[k]) return; U().mood = k; bb.save(true); try { R.previewMusic(k, 3); } catch (e) { /* 無聲 */ } bb.render(true); },
     reel() { makeReel(false); },
     async rshare(id) { const r = items.find(i => i.id === id); if (!r) return;

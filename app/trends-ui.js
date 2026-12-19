@@ -5,6 +5,8 @@
   const source = id => T.sources.find(s => s.id === id);
   const platform = k => ({ instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube' }[k] || k);
   let libraryKind = 'all', libraryCat = 'all';
+  let sourceHealth = null;
+  fetch('data/source-health.json').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(d => { sourceHealth = d; if (bb.S().tab === 'feed' && !bb.getOv() && document.getElementById('sheet').hidden) bb.render(true); }).catch(() => {});
   function tiles(list, completed = new Set()) {
     return `<div class="trend-grid">${list.map(t => `<button class="trend-tile${t.id === 'sleep' ? ' sleep' : ''}" data-act="trendGuide:${t.id}"><span class="trend-emoji" aria-hidden="true">${t.emoji}</span><b>${esc(t.title)}</b><small>${completed.has(t.id) ? '✓ 本週已記錄' : t.seconds + ' 秒'}・${t.id === 'sleep' ? '固定照護' : '可愛紀錄'}</small><span class="trend-start">${t.id === 'sleep' ? '錄睡眠呼吸' : '看玩法，換我拍'} →</span></button>`).join('')}</div>`;
   }
@@ -19,11 +21,12 @@
     bb.sheet(`<button class="back" data-act="closeSheet">‹ 關閉</button><div class="ovt">拍攝靈感庫</div><p class="sub">${T.trends.length} 個題目持續輪選。社群改編和居家靈感分別標示，不以流行代表健康效果。</p><div class="trend-filters" role="group" aria-label="靈感物種">${[['all', '全部'], ['dog', '狗狗'], ['cat', '貓咪']].map(([k, l]) => `<button data-act="trendKind:${k}" aria-pressed="${k === libraryKind}" class="${k === libraryKind ? 'on' : ''}">${l}</button>`).join('')}</div><div class="trend-filters" role="group" aria-label="靈感分類">${Object.entries(T.categories).filter(([k]) => k !== 'observe').map(([k, l]) => `<button data-act="trendCategory:${k}" aria-pressed="${k === libraryCat}" class="${k === libraryCat ? 'on' : ''}">${l}</button>`).join('')}</div>${tiles(list)}${!list.length ? '<p class="sub">這個分類還沒有題目，試試其他分類。</p>' : ''}`);
   }
   function sourceHTML(s) {
-    return `<article class="source-card"><span class="tag lt">${platform(s.platform)}・${esc(T.categories[s.category])}</span><h3>${esc(s.title)}</h3><p class="sub">${esc(s.creator)}<br>${esc(s.status)}</p><div class="two"><button class="btn sm" data-act="sourceWatch:${s.id}">觀看原影片</button>${s.trend ? `<button class="btn sm ghost" data-act="trendGuide:${s.trend}">換我拍</button>` : ''}</div><a class="source-link" href="${esc(s.evidence)}" target="_blank" rel="noopener noreferrer">來源與說明 ↗</a></article>`;
+    const check = sourceHealth?.sources?.find(x => x.id === s.id), states = { reachable: '頁面可連線；播放尚未核對', blocked: '平台限制自動檢查；請開原貼文', unavailable: '來源目前無法使用', unknown: '目前無法確認連線' };
+    return `<article class="source-card"><span class="tag lt">${platform(s.platform)}・${esc(T.categories[s.category])}</span><h3>${esc(s.title)}</h3><p class="sub">${esc(s.creator)}<br>${esc(s.status)}${check ? '<br>' + esc(check.checkedAt.slice(0, 10)) + ' 檢查：' + esc(states[check.state] || states.unknown) : ''}</p><div class="two"><button class="btn sm" data-act="sourceWatch:${s.id}">觀看原影片</button>${s.trend ? `<button class="btn sm ghost" data-act="trendGuide:${s.trend}">換我拍</button>` : ''}</div><a class="source-link" href="${esc(s.evidence)}" target="_blank" rel="noopener noreferrer">來源與說明 ↗</a></article>`;
   }
   function socialHTML(kind = 'all', category = 'all') {
     const list = T.sources.filter(s => (kind === 'all' || s.species.includes(kind)) && (category === 'all' || s.category === category));
-    return `<section class="social-library"><a class="source-link" href="health-lab.html" target="_blank" rel="noopener noreferrer">呼吸與高齡行為：看實測結果 ↗</a><div class="h">社群靈感與照護影片</div><p class="sub">開啟原作者影片，不轉存到你的回憶冊。IG 可能需要登入，無法播放時可開原貼文。</p><div class="source-list">${list.map(sourceHTML).join('') || '<p class="sub">這個分類暫無外部原片；上方可看授權示範素材。</p>'}</div></section>`;
+    return `<section class="social-library"><a class="source-link" href="behavior-lab.html">行進路線回看：選影片實測 ↗</a><br><a class="source-link" href="health-lab.html" target="_blank" rel="noopener noreferrer">呼吸與高齡行為：看實測結果 ↗</a><div class="h">社群靈感與照護影片</div><p class="sub">開啟原作者影片，不轉存到你的回憶冊。IG 可能需要登入，無法播放時可開原貼文。</p><div class="source-list">${list.map(sourceHTML).join('') || '<p class="sub">這個分類暫無外部原片；上方可看授權示範素材。</p>'}</div><a class="source-link" href="trend-review.html">新發現的影片與來源檢查 ↗</a></section>`;
   }
   window.BBTrendUI = { home, socialHTML, sourceHTML };
   let currentWeek = T.week().key;

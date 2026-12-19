@@ -1,0 +1,25 @@
+name: Weekly source discovery
+on:
+  schedule:
+    - cron: '0 22 * * 0' # Monday 06:00 Asia/Taipei
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/refresh-trends.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pet-trend-review
+          path: |
+            app/data/source-health.json
+            app/data/trend-candidates.json
+          retention-days: 30
+      - name: Review summary
+        run: echo 'Review artifact metadata before promoting a new challenge. This job does not publish or modify the curated weekly pool.' >> "$GITHUB_STEP_SUMMARY"
