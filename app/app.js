@@ -21,7 +21,7 @@
     donated: 0, stamps: 0, pick: null, tab: 'home', care: {}, rests: [], reelN: 0, mood: 'happy' };
   const DEF_D = { week: 6, over: {}, extra: [], quiz: null, quizDraft: null, quizPaidAt: null, daily: {}, points: 120, log: [], redeemed: 0, care: {}, rests: [], cond: 'good' };
   const clone = o => JSON.parse(JSON.stringify(o));
-  const TAB_KEYS = ['home', 'album', 'bank', 'quiz', 'report', 'points'];
+  const TAB_KEYS = ['home', 'feed', 'album', 'bank', 'quiz', 'report', 'points'];
   function cleanPet(p) {
     p = p && typeof p === 'object' ? p : {};
     const name = (typeof p.name === 'string' ? p.name : '').trim().slice(0, 8) || DEF_U.pet.name;
@@ -68,7 +68,7 @@
   via(['week', 'over', 'extra', 'cond'], () => D);
   via(['points', 'log', 'quiz', 'quizDraft', 'quizPaidAt', 'daily', 'care', 'rests'], cur);
   // 存檔：寫不進去（空間不足、無痕模式）時回傳 false 並提示。quiet＝只是記住版面（分頁、選到哪個挑戰），失敗不用吵使用者
-  const SAVE_FAIL = '儲存失敗，裝置空間可能不足';
+  const SAVE_FAIL = '無法儲存，可能是空間不足或瀏覽器限制';
   let failAt = 0;
   // 兩個分頁同時開著：每次寫入前先看 localStorage 是不是被另一個分頁改過；改過就先把對方的變更併進來再寫，
   // 不會用這個分頁的舊狀態整份蓋掉對方剛拿到的點數、肉球、問卷、今日任務。
@@ -261,15 +261,15 @@
     const skipped = idx.filter(skip).map(i => ({ i, why: hide[i].q.bad })), miss = idx.filter(i => !skip(i) && latAll[i] == null).map(i => ({ i }));
     const ready = lat.length >= BASE_N, dl = ready ? M.baselineDrift(lat) : null;
     // 睡眠呼吸：同一天量幾次都只算一天（取中位數）。「持續」看的是連續幾天，不是連續幾次
-    const byDay = {}; all.filter(i => i.kind === 'breath' && typeof i.bpm === 'number').forEach(b => { const k = dkey(b.at); (byDay[k] = byDay[k] || []).push(b.bpm); });
-    const respDates = Object.keys(byDay).sort(), resp = respDates.map(k => Math.round(M.median(byDay[k])));
+    const daily = M.dailyBreathing(all), respDates = daily.dates, resp = daily.values;
     // 「連續 3 天」＝相鄰的日曆日：兩個量測日中間隔了一天以上，連續就斷了
     const dayNo = k => { const p = k.split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / DAY); };
     const respAbs = M.absoluteThreshold(resp, M.BREATH_LIMIT, respDates.map((k, i) => i > 0 && dayNo(k) - dayNo(respDates[i - 1]) > 1));
-    const mets = buildMets({ dl, dp: null, respAbs, latDates, dates, respDates, resp });
+    const mets = buildMets({ dl, dp: null, respAbs, latDates, dates, respDates, resp }), completion = M.completionState(all);
+    if (completion.state === 'watch') mets.push({ k: 'completion', name: '藏零食完成情況', state: 'watch', say: '連續未找到目標', watchS: `最近 ${completion.run} 個有效紀錄日都未找到零食（${md(completion.dates[0])} 起）。請先核對拍攝與遊戲條件，並把這段變化記下來與獸醫討論；這不等同失智`, histS: '', d: completion });
     const { first, weekNo, start } = mineWeek(all);
     return { mine: true, n, unit: '次', lat, latAll, latDates, vi, skipped, miss, skip, pac: [], resp, respDates, respU: '天', dates, ready, dl, dp: null, respAbs, mets, alerts: mets.filter(m => m.state === 'alert'),
-      older: false, weekNo, first, weekStart: start, clips, hide, rests: U.rests.length, nopet: clips.filter(c => c.q && c.q.bad === 'nopet').length };
+      older: false, completion, weekNo, first, weekStart: start, clips, hide, rests: U.rests.length, nopet: clips.filter(c => c.q && c.q.bad === 'nopet').length };
   }
   const A = () => (mode === 'demo' ? demoA() : mineA());
   const f1 = M.f1;
@@ -415,8 +415,24 @@
   const hd = () => `<div class="hd"><div class="logo" data-act="settings" aria-label="設定">${paw(22)} 腦力存摺<span class="gear">⚙︎</span></div><div class="pts" data-act="tab:points">🦴 ${S.points}</div></div>`;
   const PART_FAIL = '已存進回憶冊，但點數沒有記上（裝置空間可能不足）'; // 影片／日記／照片存好了，但點數那一步沒寫進去
   function toast(msg, ms) { if (msg !== SAVE_FAIL && msg !== PART_FAIL && Date.now() - failAt < 1500) return; /* 剛提示過儲存失敗：不要被後面的「成功」訊息蓋掉 */ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms || 2300); }
-  function sheet(html) { const s = $('#sheet'); s.innerHTML = `<div class="sh">${html}</div>`; s.hidden = false; }
-  function closeSheet() { const s = $('#sheet'); s.hidden = true; s.innerHTML = ''; }
+  let sheetOpener = null;
+  function sheet(html) {
+    const s = $('#sheet'), active = document.activeElement, action = s.contains(active) && active.dataset.act;
+    if (s.hidden) sheetOpener = active;
+    s.innerHTML = `<div class="sh" role="dialog" aria-modal="true" aria-label="選單" tabindex="-1">${html}</div>`; s.hidden = false;
+    queueMicrotask(() => { if (s.hidden) return; const same = action && [...s.querySelectorAll('[data-act]')].find(e => e.dataset.act === action); (same || s.querySelector('button,a[href],input:not([hidden]),[tabindex="0"]') || s.firstElementChild).focus(); });
+  }
+  function closeSheet() { const s = $('#sheet'), wasOpen = !s.hidden; s.hidden = true; s.innerHTML = ''; if (wasOpen) { const e = sheetOpener && sheetOpener !== document.body && sheetOpener.isConnected && sheetOpener.getClientRects().length ? sheetOpener : $('#tab button.on'); if (e) e.focus(); sheetOpener = null; } }
+  document.addEventListener('keydown', e => {
+    const s = $('#sheet'); if (s.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    const nodes = [...s.querySelectorAll('button,a[href],input:not([type="hidden"]),select,textarea,summary,iframe,[tabindex="0"]')].filter(x => !x.disabled && x.getClientRects().length);
+    if (!nodes.length) { e.preventDefault(); s.firstElementChild.focus(); return; }
+    const first = nodes[0], last = nodes[nodes.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !s.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !s.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  });
   // 趨勢圖：0 筆時回傳空狀態，1 筆時只畫一個點
   // sh：要畫底色的偏離（預設用 d）：每一段偏離各塗自己的範圍；目前還在持續的那一段塗到最右邊。o.int＝縱軸是次數（不寫小數）
   function chart(vals, dates, d, color = '#FF9A3D', g, sh) {
@@ -444,11 +460,11 @@
   const kindZh = () => (U.pet.kind === 'cat' ? '貓' : '狗');
 
   // ── 分頁 ─────────────────────────────────────────────
-  const TABS = [['home', '🎬', '挑戰'], ['album', '📔', '回憶'], ['bank', '📒', '存摺'], ['quiz', '💬', '小聊聊'], ['report', '🩺', '報告']];
-  function renderTab() { $('#tab').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab:${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join(''); }
+  const TABS = [['home', '🐾', '挑戰'], ['feed', '🎞', '影片'], ['album', '📔', '回憶'], ['bank', '📒', '存摺'], ['quiz', '💬', '小聊聊'], ['report', '🩺', '報告']];
+  function renderTab() { $('#tab').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab:${t[0]}"${S.tab === t[0] ? ' aria-current="page"' : ''}><i>${t[1]}</i>${t[2]}</button>`).join(''); }
 
   function vHome() {
-    const C = M.CHALLENGES, c = C[S.ch], k = card(), a = A(), demo = mode === 'demo', nm = pname(), own = S.ch !== CORE;
+    const C = M.CHALLENGES, c = C[S.ch], k = card(), a = A(), demo = mode === 'demo', nm = pname(), own = S.ch !== CORE, care = insight(a);
     // 本週＝mineWeek 的那一週。只有「有效」的藏零食影片才算本週已完成；被退回的花絮、請假各有自己的說法
     const inWk = x => a.weekStart != null && +new Date(x.at) >= a.weekStart && +new Date(x.at) <= Date.now() + DAY;
     const wkHide = !demo && !own ? (a.hide || []).filter(inWk) : [], doneC = wkHide.filter(x => !(x.q && x.q.bad)).pop() || null, rej = doneC ? [] : wkHide.filter(x => x.q && x.q.bad);
@@ -462,14 +478,18 @@
     const task = (key, e, name, pts, inner, again) => `<div class="li"><span>${e} ${name}</span>${doneToday(key) ? `<span class="done">✓ 今天完成</span>${again ? inner('再一次', 'go again') : ''}` : inner(`🦴 +${pts}`, 'go')}</div>`;
     const go = act => (t, cls) => `<span class="${cls}" data-act="${act}">${t}</span>`;
     const tasks = demo
-      ? task('bowl', '📷', '拍飯碗', 5, go('photo:bowl')) + task('poop', '💩', '便便打卡', 5, go('photo:poop')) + task('sleep', '😴', '錄 30 秒睡覺', 10, go('sleep'))
-      : task('sleep', '😴', '錄 30 秒睡覺（量呼吸）', 10, go('sleep'), true) + task('note', '✍️', '寫一句今天的日記', 3, go('note'), true) + task('photo', '📷', '加一張照片', 5, (t, cls) => `<label class="${cls}"><input type="file" accept="image/*" hidden data-file="photo">${t}</label>`, true);
+      ? task('bowl', '📷', '拍飯碗', 5, go('photo:bowl')) + task('poop', '💩', '便便打卡', 5, go('photo:poop')) + task('sleep', '😴', '錄 1 分鐘睡覺', 10, go('sleep'))
+      : task('sleep', '😴', '錄 1 分鐘睡覺（量呼吸）', 10, go('sleep'), true) + task('note', '✍️', '寫一句今天的日記', 3, go('note'), true) + task('photo', '📷', '加一張照片', 5, (t, cls) => `<label class="${cls}"><input type="file" accept="image/*" hidden data-file="photo">${t}</label>`, true);
     return `${hd()}
-    <div class="hero ears"><span class="tag" id="herotag">${own ? '加碼挑戰' : doneC ? '本週已完成 ✓' : rested ? '本週已請假' : '本週挑戰'}・第 ${a.weekNo} 週</span><h3>${c.name}</h3><p>${c.short}</p>
+    ${window.BBTrendUI ? window.BBTrendUI.home() : ''}
+    <details class="baseline-track"><summary>固定健康追蹤・藏零食與加碼量測</summary><div class="sub">每週娛樂題目會更換；固定追蹤須維持相同拍法，才能和自己的舊紀錄比較。</div>
+<div class="hero ears"><span class="tag" id="herotag">${own ? '加碼挑戰' : doneC ? '本週已完成 ✓' : rested ? '本週已請假' : '本週挑戰'}・第 ${a.weekNo} 週</span><h3>${c.name}</h3><p>${c.short}</p>
       <div class="hb">${own ? '想玩再玩！' : doneC ? '這週玩過了！' : rested ? '這週先休息' : rej.length ? '再試一次？' : '今天玩這個！'}</div><div class="masc">${face(104, 'happy')}</div>
       <button class="btn" data-act="guide" id="herobtn">${paw(16, 'currentColor')} ${doneC ? again : rej.length ? '再拍一次' : '開始挑戰'}</button>
       <div class="sub center" id="heronote" style="margin-top:8px;color:var(--ink)"${own ? ` data-act="ch:${CORE}"` : ''}>${own ? `加碼挑戰不算進趨勢。<u>回到本週挑戰：${C[CORE].chip}</u>` : heroNote}</div></div>
-    <div class="chips">${Object.keys(C).map(x => `<div class="chip ${x === S.ch ? 'on' : ''}" data-act="ch:${x}">${x === CORE ? '' : '<em>加碼</em>'}<i>${C[x].emoji}</i>${C[x].chip}</div>`).join('')}</div>
+    <div class="chips">${Object.keys(C).map(x => `<div class="chip ${x === S.ch ? 'on' : ''}" data-act="ch:${x}">${x === CORE ? '' : '<em>加碼</em>'}<i>${C[x].emoji}</i>${C[x].chip}</div>`).join('')}</div></details>
+    <div class="card"><div class="h">可愛值得分享，變化值得留下</div><div class="sub">把${nm}的日常剪成精華，留住每一次小成就。健康數值只留在存摺與報告，分享影片不附上。</div><button class="btn sm ghost" data-act="tab:album">看看我的精華與回憶</button></div>
+    <div class="card" id="care-progress"><div class="h">${care.needsVet ? '有變化，看看觀察報告' : care.watch.length ? '最近有幾次不太一樣' : '照護紀錄進度'}${demo ? '<small class="demo-tag">示範資料</small>' : ''}</div><div class="sub">${care.needsVet ? '有紀錄需要進一步評估，可把報告帶給獸醫討論。<br>' : care.watch.length ? '有指標正在留意中，請到存摺查看日期與變化。<br>' : ''}${a.ready ? '已建立自己的藏零食基準，持續記錄才能比較變化。' : `有效藏零食紀錄 ${a.lat.length} / ${BASE_N} 次；藏零食基準建立前，無法判定這項表現是否持續偏離。`}<br>追蹤的是已存下的挑戰表現與睡眠呼吸，並非全天候監控。觀察到的其他變化可補進日記或小聊聊。</div><div class="two"><button class="btn sm" data-act="tab:${care.needsVet ? 'report' : 'bank'}">${care.needsVet ? '看觀察報告' : '看趨勢與變化'}</button><button class="btn sm ghost" data-act="tab:quiz">補充日常觀察</button></div></div>
     <div class="card"><div class="h">已經集到 ${k.on} 個肉球 ${k.on ? '🔥' : '🐾'}</div><div class="sub">${demo ? '每完成一次挑戰蓋一個。' : '每個挑戰每天第一支存下的影片蓋一個。'}集滿 ${STAMP_N} 個，就替浪浪捐 1 公斤飼料（示範：合作對象洽談中）。${k.cards ? `已集滿 ${k.cards} 張、捐出 ${k.donated} 公斤。` : ''}</div>
       ${pawCard()}</div>
     <div class="card"><div class="h">今日小任務</div>${tasks}<div class="sub" style="margin-top:6px">每種任務每天計點一次，隔天重新開始。</div></div>
@@ -483,7 +503,7 @@
   // 存摺「最近存入」的一列（我的資料：真實影片與呼吸量測）
   function realRow(i) {
     const dt = md(dkey(i.at));
-    if (i.kind === 'breath') return `<div class="li" data-act="bview:${esc(i.id)}"><span>${dt}　睡眠呼吸<small>${UNVER}</small></span><span>${Math.round(i.bpm)} 次／分　<i class="stampmark">存</i></span></div>`;
+    if (i.kind === 'breath') return `<div class="li" data-act="bview:${esc(i.id)}"><span>${dt}　睡眠呼吸<small>${UNVER}</small></span><span>${f1(i.bpm)} 次／分　<i class="stampmark">存</i></span></div>`;
     const c = M.CHALLENGES[i.ch] || M.CHALLENGES.hide, bad = i.q && i.q.bad;
     return `<div class="li" data-act="rview:${esc(i.id)}"><span>${dt}　${c.chip}</span>${bad ? `<span class="nc">未計入・${esc(M.rejectLabel(bad))}</span>` : `<span>${M.keyText(i.ch, i.m)}　<i class="stampmark">存</i></span>`}</div>`;
   }
@@ -509,7 +529,7 @@
       ${a.skipped.length ? `<div class="li"><span>未計入 ${a.skipped.length} 次</span><span class="nc">${kinds.map(k => `${esc(M.rejectLabel(k))} ${cnt(k)}`).join('・')}</span></div>` : ''}
       ${a.miss.length ? `<div class="li"><span>${M.MISS} ${a.miss.length} 次</span><span class="nc">有參與，但沒有時間可以記</span></div>` : ''}
       <div class="li" id="partline"><span>🙋 參與度</span><span class="nc">請假 ${a.rests} 次・沒興趣 ${a.nopet} 次</span></div>
-      <div class="sub" style="margin-top:8px">沒拍好、或${nm}不想玩的那幾次，不會算進趨勢，也不會被當成退步；請假和沒興趣的次數另外記在「參與度」。圖上的 × 是未計入${mine ? '、○ 是沒到達' : '的週次。夜間踱步和睡眠呼吸不需要牠配合，所以每週都有資料'}。</div></div>`;
+      <div class="sub" style="margin-top:8px">沒拍好、或${nm}不想玩的那幾次，不會算進趨勢，也不會被當成退步；連續三個有效紀錄日未找到目標會另列留意提醒，不換算成時間數值；請假和沒興趣另外記在「參與度」。圖上的 × 是未計入${mine ? '、○ 是沒到達' : '的週次。夜間踱步和睡眠呼吸不需要牠配合，所以每週都有資料'}。</div></div>`;
     const latCard = `<div class="card"><div class="h">${M.CHALLENGES.hide.labels.arrival}（秒）</div><div class="sub">${a.ready ? '綠色帶是牠自己的平常範圍；× 是未計入的紀錄；淡色底是連續 3 次以上超出的那幾段' : mine ? `每一點是一支有效的藏零食影片；累積 ${BASE_N} 次後，會出現牠自己的平常範圍` : `累積 ${BASE_N} 次有效紀錄後，會出現牠自己的平常範圍`}</div>
       ${a.lat.length ? chart(a.lat, a.dates, a.dl, '#FF9A3D', { vi: a.vi, total: a.n, skipped: a.skipped, miss: a.miss }) : `<div class="empty">${a.n ? '還沒有有效的藏零食紀錄' : '還沒有藏零食影片。存下第一支之後，這裡會開始畫出趨勢。'}</div>`}</div>`;
     const pacCard = mine
@@ -517,12 +537,12 @@
       : `<div class="card"><div class="h">夜間踱步（次／晚）</div><div class="sub">攝影機在 22:00–06:00 記錄到的來回走動</div>${chart(a.pac, a.dates, a.dp, '#8C7BFF', null, { ...(a.dp || {}), int: true })}
       <button class="btn sm ghost" data-act="night">看昨晚的紀錄</button></div>`;
     const respCard = `<div class="card"><div class="h">睡眠呼吸（次／分）</div><div class="sub">${mine ? `每天一個值（同一天量幾次取中位數）；連續 3 天高於 ${M.BREATH_LIMIT} 次才算持續偏高` : `示範資料每週量一次；連續 3 次高於 ${M.BREATH_LIMIT} 次才算持續偏高`}・<b>${UNVER}</b></div>
-      ${a.resp.length ? chart(a.resp, a.respDates, null, '#35B5D9', null, { ...a.respAbs, word: '偏高', int: true }) : `<div class="empty">還沒有量過。${nm}熟睡時錄 30 秒，就能量一次。</div>`}
+      ${a.resp.length ? chart(a.resp, a.respDates, null, '#35B5D9', null, { ...a.respAbs, word: '偏高' }) : `<div class="empty">還沒有量過。${nm}熟睡時錄 60 秒（至少 30 秒），再圈選胸腹量測。</div>`}
       <button class="btn sm ghost" data-act="sleep">${mine ? '用睡覺影片量一次' : '現在量一次'}</button></div>`;
     const sum = [], lastOf = v => v[v.length - 1];
     if (a.lat.length) sum.push(row('🥤 ' + M.CHALLENGES.hide.labels.arrival, f1(lastOf(a.lat)), '秒', met('lat'), '最新一次'));
     if (a.pac.length) sum.push(row('🌙 夜間踱步', M.cnt(lastOf(a.pac)), '次', met('pac'), '最新一晚'));
-    if (a.resp.length) sum.push(row('😴 睡眠呼吸', M.cnt(lastOf(a.resp)), '次', met('resp'), `最新一${mine ? '天' : '次'}・${UNVER}`));
+    if (a.resp.length) sum.push(row('😴 睡眠呼吸', f1(lastOf(a.resp)), '次', met('resp'), `最新一${mine ? '天' : '次'}・${UNVER}`));
     let led;
     if (mine) { const rec = (EXT.items() || []).filter(i => i.kind === 'clip' || i.kind === 'breath').slice(0, 6); led = rec.length ? rec.map(realRow).join('') : '<div class="sub">還沒有紀錄。存下第一支挑戰影片後，會列在這裡。</div>'; }
     else led = D.extra.filter(x => !x.last).slice(-3).reverse().map(x => { const c = M.CHALLENGES[x.ch] || M.CHALLENGES.hide, dt = x.at ? md(dkey(x.at)) : '剛剛';

@@ -5,6 +5,7 @@
 <body>
 <h2>實測工作台：用公開授權影片跑真實管線</h2>
 <p>和 App 用同一份程式（real.js、model.js）。對 videos/manifest.json 裡每支影片做逐格偵測，和人工標註的時間比對。</p>
+<p>合成／改速測試不混進這份真實素材批次結果。呼吸偏高測試請看 <a href="health-lab.html">呼吸與高齡行為實測頁</a>。</p>
 <button id="go">全部跑一次（輕量模型）</button><button id="go2">全部跑一次（較大模型）</button><span id="st"></span>
 <div id="out"></div>
 <script src="vendor/tf.min.js"></script><script src="vendor/coco-ssd.min.js"></script><script src="model.js?v=1210o"></script><script src="real.js?v=1210o"></script>
@@ -12,7 +13,7 @@
 const R = BBReal, $ = s => document.querySelector(s);
 async function run(base) {
   const man = await (await fetch('videos/manifest.json')).json(), rows = [];
-  for (const s of man) {
+  for (const s of man.filter(s => !s.synthetic)) {
     $('#st').textContent = ' 分析中：' + s.file;
     try {
       const v = await R.openVideo('videos/' + s.file), gt = s.ground_truth || {};

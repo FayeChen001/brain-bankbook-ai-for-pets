@@ -21,7 +21,13 @@
     r.onupgradeneeded = () => r.result.createObjectStore(ST, { keyPath: 'id' });
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
-  const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(ST, mode), q = fn(t.objectStore(ST)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => {
+    const t = d.transaction(ST, mode); let q, cause;
+    t.oncomplete = () => res(q && q.result);
+    t.onerror = t.onabort = () => rej(t.error || cause || new DOMException('儲存交易已中止', 'AbortError'));
+    try { q = fn(t.objectStore(ST)); if (q) q.addEventListener('error', () => { cause = q.error; }); }
+    catch (e) { try { t.abort(); } catch {} rej(e); }
+  }); };
   R.put = o => tx('readwrite', s => s.put(o)).then(() => o);
   R.del = id => tx('readwrite', s => s.delete(id));
   R.clear = () => tx('readwrite', s => s.clear());
@@ -102,7 +108,7 @@
     const W = 96, H = Math.max(36, Math.round(96 * v.videoHeight / v.videoWidth));
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const cx = c.getContext('2d', { willReadFrequently: true });
-    const track = [], lum = [], shakes = [], counts = [], ms = [], frames = [], persons = [], times = [];
+    const track = [], lum = [], shakes = [], counts = [], ms = [], frames = [], persons = [], times = [], sceneChanges = [];
     let prev = null, prevF = null, n = 0;
     for (let t = 0; t <= dur - 0.05; t += dt) {
       stop(); await R.seek(v, t); stop();
@@ -123,7 +129,7 @@
         let a = 0, k = 0;
         const bx0 = box ? (box.x - box.w * 0.7) * W : -1, bx1 = box ? (box.x + box.w * 0.7) * W : -1, by0 = box ? (box.y - box.h * 0.7) * H : -1, by1 = box ? (box.y + box.h * 0.7) * H : -1;
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (x >= bx0 && x <= bx1 && y >= by0 && y <= by1) continue; const i = y * W + x; a += Math.abs(f[i] - prevF[i]); k++; }
-        if (k) shakes.push(a / k);
+        if (k) { shakes.push(a / k); sceneChanges.push({ t: +t.toFixed(2), change: +(a / k).toFixed(2) }); }
       }
       prevF = f; n++;
       if (o.onProgress) o.onProgress((t + dt) / dur, { t, box, n });
@@ -143,7 +149,7 @@
         else if (last && !last.edge && i < lastSeen) { fused.push({ ...last, t: times[i], src: 'hold', edge: undefined }); src.hold++; }
       }
     }
-    return { track: fused, n, dt, dur: +dur.toFixed(2), fullDur: +(+v.duration).toFixed(1), truncated: v.duration > dur + 0.5, w: v.videoWidth, h: v.videoHeight, brightness: Math.round(median(lum)), shake, src, detCoverage,
+    return { track: fused, n, dt, sceneChanges, dur: +dur.toFixed(2), fullDur: +(+v.duration).toFixed(1), truncated: v.duration > dur + 0.5, w: v.videoWidth, h: v.videoHeight, brightness: Math.round(median(lum)), shake, src, detCoverage,
       multi: n ? +(counts.filter(x => x >= 2).length / n).toFixed(2) : 0, coverage: n ? +(fused.length / n).toFixed(2) : 0, msPerFrame: Math.round(median(ms)), model: R.modelName() };
   };
 
@@ -233,7 +239,7 @@
     return { start: +bs.toFixed(2), len };
   };
 
-  R.BTH = { minSec: 20, move: 1.2 };
+  R.BTH = { minSec: 30, recommendedSec: 60, move: 1.2 };
   // ── 睡眠呼吸：框選區域的像素起伏 → 自相關 ──────────
   R.breath = async (v, roi, onProgress, abort) => {
     const fps = 10, dur = Math.min(v.duration, 60);
@@ -252,7 +258,7 @@
     const sig = M.chestSignals(frames, gw, gh), px = M.pixelSignal(frames, gw, gh, fps);
     const cands = [{ ...M.estimateRate(sig.bright, fps), src: '亮度變化', s: sig.bright }, { ...M.estimateRate(sig.shift, fps), src: '垂直位移', s: sig.shift }, { ...M.estimateRate(px, fps), src: '像素起伏', s: Array.from(px) }];
     const best = cands.sort((x, y) => y.confidence - x.confidence)[0], camMove = +median(mv).toFixed(2);
-    // 至少要 20 秒（看得到三次以上完整呼吸），而且鏡頭不能動，否則寧可不給數字
+    // 至少要 30 秒，建議 60 秒（低速呼吸也有足夠週期），而且鏡頭不能動，否則寧可不給數字
     // 估計值貼在演算法上下限（edge）時也一樣：那多半是撞到邊界，不是呼吸
     const reject = dur < R.BTH.minSec ? 'short' : camMove > R.BTH.move ? 'moving' : best.edge ? 'edge' : null; if (reject) best.confidence = Math.min(best.confidence, 0.3);
     return { reject, camMove, range: [best.minBpm || 8, best.maxBpm || 70], bpm: best.bpm, confidence: best.confidence, src: best.src, signal: Array.from(best.s), seconds: +dur.toFixed(1), cands: cands.map(c => ({ src: c.src, bpm: c.bpm, confidence: +c.confidence.toFixed(2) })) };
@@ -357,7 +363,7 @@
   };
   // 自動剪輯的時機：累積 REEL_N 支新影片，或距離最早那支已滿 REEL_DAYS 天
   R.reelDue = items => {
-    const clips = items.filter(i => i.kind === 'clip' && !i.reeled);
+    const clips = items.filter(i => (i.kind === 'clip' || i.kind === 'moment') && !i.reeled);
     if (!clips.length) return { due: false, clips, need: M.REEL_N, days: M.REEL_DAYS, why: null };
     // days＝還要幾天才滿 REEL_DAYS。時鐘被往回調（影片的日期在未來）時當成 0 天前，倒數不會超過 REEL_DAYS
     const oldest = Math.min(...clips.map(c => +new Date(c.at))), days = Math.max(0, Math.floor((Date.now() - oldest) / 86400000));
@@ -367,7 +373,7 @@
   R.share = async (blob, name, text) => {
     const file = new File([blob], name, { type: blob.type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancel'; } }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return 'downloaded';
+    const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); return 'downloaded';
   };
 
   window.BBReal = R;
